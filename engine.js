@@ -129,7 +129,7 @@ function legal(s,m){
   const L=[];
   if(s.pend.length){
     const p=s.pend[0],first=!s.kp[p];
-    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(inB(r,c)&&!at(s,r,c)&&(!first||home(p,r))&&!s.ban[1-p].includes(r*N+c))L.push({a:'king',r,c});
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(inB(r,c)&&!at(s,r,c)&&(!first||home(p,r))&&!s.ban[1-p].includes(r*N+c)&&!boxed(s,{r,c}))L.push({a:'king',r,c});
     return L;
   }
   const p=s.turn,st=s.step;
@@ -252,7 +252,23 @@ function startStep(s){
   if((s.zb||[]).some(z=>z.o===p))return {k:'zomb'};
   return {k:s.hand[p].length?'deploy':'select'};
 }
+// enfermement : un roi dont les 4 cases en croix sont toutes bloquées (bord, trou, tombe, n'importe quelle pièce) meurt
+function boxed(s,K){return D4.every(([dr,dc])=>{const r=K.r+dr,c=K.c+dc;return !inB(r,c)||!!at(s,r,c)})}
 function apply(s0,a){
+  const actor=a.a==='king'?s0.pend[0]:s0.turn;
+  const s=apply0(s0,a);
+  if(s.win<0){
+    use(s);
+    const dead=[0,1].filter(o=>{const K=king(s,o);return K&&boxed(s,K)});
+    if(dead.length){
+      const w=dead.length===2?actor:1-dead[0];
+      for(const o of dead)lg(s,'enc',{p:o});
+      s.cap[w]++;s.win=w;lg(s,'win',{p:w});
+    }
+  }
+  return s;
+}
+function apply0(s0,a){
   use(s0);
   const s=clone(s0),p=s.turn,o=1-p;CUR=s;
   switch(a.a){
@@ -313,7 +329,7 @@ function kingCell(s,o){
   const foes=s.pc.filter(q=>q.o!==o&&q.t!=='roi'),mine=s.pc.filter(q=>q.o===o&&q.t!=='roi');
   let best=null,bv=-1e9;
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-    if(!inB(r,c)||at(s,r,c))continue;
+    if(!inB(r,c)||at(s,r,c)||boxed(s,{r,c}))continue;
     const x={r,c},dmin=foes.length?Math.min(...foes.map(q=>man(q,x))):6;
     const v=Math.min(dmin,4)*4+mine.filter(q=>man(q,x)===1).length*2-mine.reduce((t,q)=>t+man(q,x),0)*.2+Math.random();
     if(v>bv){bv=v;best=x}
@@ -354,6 +370,9 @@ function evalS(s,p){
   const open=K=>D4.filter(([dr,dc])=>inB(K.r+dr,K.c+dc)&&!at(s,K.r+dr,K.c+dc)).length;
   if(mk)v-=open(mk)*3;
   if(ek)v+=open(ek)*2;
+  // enfermement : un roi avec une seule sortie est en danger
+  if(mk&&open(mk)<=1)v-=60;
+  if(ek&&open(ek)<=1)v+=40;
   return v;
 }
 function decide(s){
