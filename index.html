@@ -101,6 +101,16 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;al
 .cell:hover{background-color:#f6e2b6}.cell.d:hover{background-color:#e8c78f}
 .cell.home{background-color:#f3dc8f}.cell.home.d{background-color:#e6c674}
 .cell.sA{background-color:#a6cdf0}.cell.sA.d{background-color:#93bfe8}.cell.sK{background-color:#f6d36a}.cell.sK.d{background-color:#ecc452}
+.cell.sP0{background-color:#d9c0f3}.cell.sP0.d{background-color:#cbaaee}.cell.sP1{background-color:#f8c79a}.cell.sP1.d{background-color:#f2b27a}
+.cell.sT{background-color:#cfc8bd}.cell.sT.d{background-color:#bfb6a8}.cell.sE{background-color:#bfe8ad}.cell.sE.d{background-color:#a9dd94}
+.cell.hole,.cell.hole:hover{background-color:#2f6fae;background-image:radial-gradient(ellipse at 30% 30%,#ffffff30,transparent 55%),repeating-linear-gradient(170deg,#ffffff14 0 3px,transparent 3px 12px);box-shadow:inset 0 0 10px #0a2a4d;cursor:default}
+.cell.br,.cell.br:hover{background-color:#b98552;background-image:repeating-linear-gradient(90deg,#5a3a1c55 0 2px,transparent 2px 33%);box-shadow:inset 0 3px 0 #2f6fae,inset 0 -3px 0 #2f6fae}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:14px}
+.mapc{background:#fff;border:3px solid transparent;border-radius:16px;padding:10px;text-align:left;cursor:pointer;font:inherit;color:inherit;box-shadow:0 4px 14px #0001;transition:transform .15s}
+.mapc:hover{transform:translateY(-2px)}.mapc.on{border-color:var(--gold);box-shadow:0 0 0 3px #f2b63255,0 4px 14px #0002}
+.mapc svg{width:100%;height:auto;border-radius:8px;display:block}.mapc b{display:block;margin-top:8px}.mapc small{display:block;color:#6b5a4a;line-height:1.3}
+.mapnm{font-weight:800;align-self:center;margin-right:auto}
+#t-map{font:inherit;font-weight:700;border-radius:10px;padding:6px 8px;border:2px solid #0002;background:#fff}
 .cell.ban{background-image:repeating-linear-gradient(45deg,#8d63d666 0 5px,transparent 5px 11px)}
 .cell .co{position:absolute;left:3px;top:0;font-size:10px;font-weight:800;color:#6b4a2a99;pointer-events:none}
 .cell svg{position:absolute;inset:5%;width:90%;height:90%;pointer-events:none}
@@ -203,6 +213,11 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
       <li><b lang="fr">4. Capture le roi</b><b lang="en">4. Capture the king</b><span lang="fr">Arrive sur la case du roi adverse : une seule capture suffit pour gagner.</span><span lang="en">Land on the enemy king's square: a single capture wins.</span></li>
     </ul>
   </div></div>
+  <div class="band"><div class="in">
+    <h2><span lang="fr">Les 5 cartes</span><span lang="en">The 5 maps</span></h2>
+    <p><span lang="fr">Choisis la carte de tes parties contre l'IA ou à 2. En ligne, elle est tirée au hasard.</span><span lang="en">Pick the map for games against the AI or 2 players. Online, it is drawn at random.</span></p>
+    <div class="maps" id="maps"></div>
+  </div></div>
   <div class="band" style="background:#f3ecff"><div class="in">
     <h2><span lang="fr">Les 9 personnages</span><span lang="en">The 9 characters</span></h2>
     <p class="sub"><span lang="fr">Chaque partie en utilise 6, trois par joueur.</span><span lang="en">Each game uses 6 of them, three per player.</span></p>
@@ -262,9 +277,22 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
       <p>Si un personnage finit son jeu à côté d'un seul allié (le roi compte), on peut jouer cet allié. Une fois par tour.</p>
       <h3>Capture du roi</h3>
       <p>On capture le roi en arrivant sur sa case ; les autres pièces font barrage. <b>La première capture gagne la partie.</b></p>
-      <h3>Cases stratégiques</h3>
-      <ul><li><b>Case allié (bleue, C6 et G4) :</b> un de tes personnages y arrive, tu peux jouer tout de suite un autre allié.</li>
-      <li><b>Case roi (dorée, G6 et C4) :</b> tant qu'un de tes personnages est dessus, tu peux déplacer ton roi d'une case une fois par tour, avant de choisir ton personnage ou à la fin de ton tour. Ça ne compte pas comme jouer un personnage.</li></ul>
+      <h3>Les cartes</h3>
+      <p>5 cartes au choix (ou au hasard). En ligne, la carte est tirée au hasard. Toutes sont symétriques : les deux camps ont les mêmes chances.</p>
+      <ul><li><b>Classique :</b> le plateau d'origine (cases allié C6 et G4, cases roi G6 et C4).</li>
+      <li><b>La Rivière :</b> une rivière coupe le plateau en deux ; on la traverse par 3 ponts.</li>
+      <li><b>Les Portails :</b> deux paires de portails relient les coins ; une case roi au centre, entre deux trous.</li>
+      <li><b>Le Cratère :</b> un lac au centre, avec une tour de guet sur son île.</li>
+      <li><b>Les Remparts :</b> chaque camp est protégé par une muraille à 3 portes ; une tour de guet au centre.</li></ul>
+      <h3>Cases spéciales</h3>
+      <ul><li><b>Trou / eau :</b> personne ne peut y aller ni le traverser. Seule la hyène peut bondir par-dessus un trou.</li>
+      <li><b>Pont :</b> une case normale au milieu de l'eau.</li>
+      <li><b>Case allié (bleue) :</b> un de tes personnages y arrive, tu peux jouer tout de suite un autre allié.</li>
+      <li><b>Case roi (dorée) :</b> tant qu'un de tes personnages est dessus, tu peux déplacer ton roi d'une case une fois par tour, avant de choisir ton personnage ou à la fin de ton tour. Ça ne compte pas comme jouer un personnage.</li>
+      <li><b>Portail (violet ou orange) :</b> un de tes personnages y arrive, il ressort aussitôt par le portail de la même couleur, de l'autre côté du plateau, s'il est libre et pas banni pour toi.</li>
+      <li><b>Tour de guet (grise) :</b> tant qu'un de tes personnages est dessus, une fois par tour, tu peux bannir une case pour l'adversaire pendant son prochain tour (jamais une case de roi). Ça ne compte pas comme jouer un personnage.</li>
+      <li><b>Case élan (verte) :</b> un de tes personnages y arrive, il peut tout de suite faire un pas de plus.</li>
+      <li>Un roi sur une case spéciale ne compte pas : ni déclenchement, ni contrôle.</li></ul>
       <h3>Les personnages</h3>
       <ul id="rules-fr"></ul>
     </div>
@@ -285,9 +313,22 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
       <p>If a character ends next to exactly one ally (the king counts), you may play that ally too. Once per turn.</p>
       <h3>Capturing the king</h3>
       <p>Capture the king by landing on its square; other pieces block. <b>The first capture wins the game.</b></p>
-      <h3>Strategic squares</h3>
-      <ul><li><b>Ally square (blue, C6 and G4):</b> when one of your characters lands there, you may play another ally right away.</li>
-      <li><b>King square (gold, G6 and C4):</b> while one of your characters stands on it, you may move your king one square once per turn, before picking your character or at the end of your turn. It doesn't count as playing a character.</li></ul>
+      <h3>Maps</h3>
+      <p>5 maps to choose from (or random). Online, the map is drawn at random. All maps are symmetrical: both sides have the same chances.</p>
+      <ul><li><b>Classic:</b> the original board (ally squares C6 and G4, king squares G6 and C4).</li>
+      <li><b>The River:</b> a river splits the board; cross it on 3 bridges.</li>
+      <li><b>The Portals:</b> two pairs of portals link the corners; a king square in the middle, between two holes.</li>
+      <li><b>The Crater:</b> a lake in the middle with a watchtower on its island.</li>
+      <li><b>The Ramparts:</b> each side is protected by a wall with 3 gates; a watchtower in the middle.</li></ul>
+      <h3>Special squares</h3>
+      <ul><li><b>Hole / water:</b> nobody can enter or cross it. Only the hyena can leap over a hole.</li>
+      <li><b>Bridge:</b> a normal square in the middle of the water.</li>
+      <li><b>Ally square (blue):</b> when one of your characters lands there, you may play another ally right away.</li>
+      <li><b>King square (gold):</b> while one of your characters stands on it, you may move your king one square once per turn, before picking your character or at the end of your turn. It doesn't count as playing a character.</li>
+      <li><b>Portal (purple or orange):</b> when one of your characters lands there, it comes out of the portal of the same colour on the other side of the board, if that one is free and not banned for you.</li>
+      <li><b>Watchtower (grey):</b> while one of your characters stands on it, once per turn you may ban a square for your opponent's next turn (never a king's square). It doesn't count as playing a character.</li>
+      <li><b>Momentum square (green):</b> when one of your characters lands there, it may take one more step right away.</li>
+      <li>A king on a special square counts for nothing: no trigger, no control.</li></ul>
       <h3>The characters</h3>
       <ul id="rules-en"></ul>
     </div>
@@ -327,7 +368,7 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
 <script src="tokens.js"></script>
 <script>
 {
-const F=window.FM,{N,D4,CH,SP,sq,at,byId,king,home,legal,apply,kingCell,decide}=F;
+const F=window.FM,{N,D4,CH,MAPS,tile,sq,at,byId,king,home,legal,apply,kingCell,decide}=F;
 const CIMG=window.CIMG||{};
 const $=id=>document.getElementById(id);
 const ESC=x=>String(x).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
@@ -357,7 +398,8 @@ const TX={
     placeKing:'posez votre roi dans vos deux rangées les plus proches (cases en surbrillance).',spareKing:"votre roi a été capturé. Posez un roi de secours sur n'importe quelle case libre.",
     deployPick:'choisissez un personnage de votre main, posez-le à côté de votre roi, puis jouez-le.',deployPut:t=>`posez ${low(t)} sur une case à côté de votre roi, puis jouez-le.`,
     select:'choisissez un personnage à jouer.',stuck:'aucun personnage ne peut jouer. Passez le tour.',combo:t=>`<b>Combo !</b> Votre pièce finit à côté d'un seul allié : vous pouvez jouer ${low(t)}.`,
-    acell:'<b>Case allié !</b> Cliquez un autre allié pour le jouer tout de suite.',kcell:"<b>Case roi !</b> Votre roi doit bouger d'une case : choisissez où.",kfree:" Vous contrôlez une case roi : vous pouvez aussi déplacer votre roi d'une case (cases en surbrillance).",kend:"<b>Case roi :</b> vous pouvez encore déplacer votre roi d'une case, ou finir le tour.",gbonus:"<b>Bonus du golem !</b> Un allié touche l'ennemi pétrifié : cliquez-le pour le jouer aussi, ou passez.",
+    acell:'<b>Case allié !</b> Cliquez un autre allié pour le jouer tout de suite.',kcell:"<b>Case roi !</b> Votre roi doit bouger d'une case : choisissez où.",kfree:" Vous contrôlez une case roi : vous pouvez aussi déplacer votre roi d'une case (cases en surbrillance).",kend:"<b>Cases contrôlées :</b> vous pouvez encore utiliser votre case roi ou votre tour de guet, ou finir le tour.",tfree:' Vous contrôlez une tour de guet : vous pouvez aussi bannir une case.',tower:'Tour de guet : bannir une case',twPick:"<b>Tour de guet :</b> cliquez la case à interdire à l'adversaire pendant son prochain tour.",elan:'<b>Case élan !</b> Votre personnage peut faire un pas de plus : choisissez où, ou restez ici.',stay:'Rester ici',holeLbl:'Trou',mapLbl:'Carte',mapRandom:'Carte au hasard',mapNext:'La nouvelle carte servira à la prochaine partie.',
+    maps:{classic:['Classique',"Le plateau d'origine : 2 cases allié, 2 cases roi."],river:['La Rivière','Une rivière coupe le plateau : 3 ponts, des cases élan au centre.'],portals:['Les Portails','Deux paires de portails relient les coins, une case roi entourée de trous.'],crater:['Le Cratère',"Un lac au centre, avec une tour de guet sur son île : seule la hyène l'atteint en bondissant."],ramparts:['Les Remparts','Deux murailles à 3 portes, une tour de guet au centre.']},gbonus:"<b>Bonus du golem !</b> Un allié touche l'ennemi pétrifié : cliquez-le pour le jouer aussi, ou passez.",
     move:t=>`déplacez ${low(t)} d'une case (haut, bas, gauche, droite).`,
     hint:{poisson:'choisissez une case en diagonale.',golem:'cliquez le personnage ennemi à pétrifier.',ange:"cliquez la case à interdire à l'ennemi.",villageois:"choisissez la case d'arrivée.",hyene:'choisissez la case, 2 cases plus loin.',bouffon:'choisissez où va votre roi.',doudou:"cliquez l'allié avec qui échanger.",infirmiere:["cliquez l'allié isolé (ou l'infirmière) à déplacer.",'choisissez où va la pièce.'],sorciere:["cliquez l'ennemi à 2 cases.","choisissez où envoyer l'ennemi."]},
     aiTurn:"L'IA joue…",aiThink:"L'IA réfléchit…",oppTurn:n=>`${n} joue…`,winYou:'<b>Vous gagnez la partie !</b>',winAI:"<b>L'IA gagne la partie.</b>",winP:n=>`<b>${n}</b> gagnent la partie !`,winOpp:n=>`<b>${n}</b> gagne la partie.`,
@@ -372,12 +414,13 @@ const TX={
     over:'Partie terminée',won:'Victoire !',lost:'Défaite',byCap:'roi capturé',byForfeit:'abandon',byTimeout:'adversaire absent',aborted:'Partie annulée.',eloChange:d=>`Elo ${d>=0?'+':''}${d}`,
     again:'Rejouer',view:'Voir le plateau',findAgain:'Nouvelle partie en ligne',claimHint:"Ton adversaire n'a pas joué depuis 3 minutes.",wins:'gagnent',editAcct:'Modifier le compte',
     localWin:p=>`${p} gagnent !`,score:(a,b,x,y)=>`Rois capturés : ${a} ${x} – ${b} ${y}.`,
-    log:{shuffle:'Mélange : 3 personnages retirés, 3 pour chaque joueur.',king:v=>`${PN(v.p)} ${V(v.p,'posez','pose','posent')} ${v.x?'un roi de secours':'le roi'} en ${v.sq}.`,pass:v=>`${PN(v.p)} ${V(v.p,'ne pouvez','ne peut','ne peuvent')} rien jouer : tour passé.`,dep:v=>`${PN(v.p)} ${V(v.p,'déployez','déploie','déploient')} ${low(v.t)} en ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'jouez','joue','jouent')} ${low(v.t)}.`,combo:v=>`Combo : ${low(v.t)} joue aussi.`,gb:v=>`Bonus du golem : ${low(v.t)} joue aussi.`,ap:v=>`Case allié : ${low(v.t)} joue tout de suite.`,km:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,kf:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,mv:v=>`${cap1(low(v.t))} avance en ${v.sq}.`,dg:v=>`Le poisson nage en diagonale vers ${v.sq}.`,hy:v=>`La hyène bondit en ${v.sq}.`,tp:v=>`Le villageois se téléporte en ${v.sq}.`,bf:v=>`Le bouffon déplace son roi en ${v.sq}.`,gol:v=>`Le golem pétrifie ${low(v.t)} adverse.`,ban:v=>`L'ange bannit la case ${v.sq}.`,nu:v=>`L'infirmière déplace ${low(v.t)} en ${v.sq}.`,wi:v=>`La sorcière envoie ${low(v.t)} adverse en ${v.sq}.`,sw:v=>`Le doudou échange sa place avec ${low(v.t)}, qui joue.`,cap:v=>`${PN(v.p)} ${V(v.p,'capturez','capture','capturent')} le roi ${v.p?'blanc':'noir'} !`,win:v=>`${PN(v.p)} ${V(v.p,'gagnez','gagne','gagnent')} la partie.`}},
+    log:{shuffle:'Mélange : 3 personnages retirés, 3 pour chaque joueur.',king:v=>`${PN(v.p)} ${V(v.p,'posez','pose','posent')} ${v.x?'un roi de secours':'le roi'} en ${v.sq}.`,pass:v=>`${PN(v.p)} ${V(v.p,'ne pouvez','ne peut','ne peuvent')} rien jouer : tour passé.`,dep:v=>`${PN(v.p)} ${V(v.p,'déployez','déploie','déploient')} ${low(v.t)} en ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'jouez','joue','jouent')} ${low(v.t)}.`,combo:v=>`Combo : ${low(v.t)} joue aussi.`,gb:v=>`Bonus du golem : ${low(v.t)} joue aussi.`,ap:v=>`Case allié : ${low(v.t)} joue tout de suite.`,km:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,kf:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,pt:v=>`Portail : ${low(v.t)} ressort en ${v.sq}.`,el:v=>`Élan : ${low(v.t)} avance en ${v.sq}.`,tb:v=>`Tour de guet : les ${v.p?'Noirs':'Blancs'} bannissent la case ${v.sq}.`,mv:v=>`${cap1(low(v.t))} avance en ${v.sq}.`,dg:v=>`Le poisson nage en diagonale vers ${v.sq}.`,hy:v=>`La hyène bondit en ${v.sq}.`,tp:v=>`Le villageois se téléporte en ${v.sq}.`,bf:v=>`Le bouffon déplace son roi en ${v.sq}.`,gol:v=>`Le golem pétrifie ${low(v.t)} adverse.`,ban:v=>`L'ange bannit la case ${v.sq}.`,nu:v=>`L'infirmière déplace ${low(v.t)} en ${v.sq}.`,wi:v=>`La sorcière envoie ${low(v.t)} adverse en ${v.sq}.`,sw:v=>`Le doudou échange sa place avec ${low(v.t)}, qui joue.`,cap:v=>`${PN(v.p)} ${V(v.p,'capturez','capture','capturent')} le roi ${v.p?'blanc':'noir'} !`,win:v=>`${PN(v.p)} ${V(v.p,'gagnez','gagne','gagnent')} la partie.`}},
   en:{white:'White',black:'Black',you:'You',ai:'AI',yourTurn:'your turn',caps:'king captured',thinking:'thinking…',playing:'playing…',waiting:'waiting',victory:'Victory!',
     placeKing:'place your king in your two closest rows (highlighted squares).',spareKing:'your king was captured. Place a spare king on any empty square.',
     deployPick:'pick a character from your hand, place it next to your king, then play it.',deployPut:t=>`place ${low(t)} next to your king, then play it.`,
     select:'pick a character to play.',stuck:'no character can move. Pass your turn.',combo:t=>`<b>Combo!</b> Your piece ended next to exactly one ally: you may play ${low(t)}.`,
-    acell:'<b>Ally square!</b> Click another ally to play it right away.',kcell:'<b>King square!</b> Your king must move one square: pick where.',kfree:' You control a king square: you may also move your king one square (highlighted squares).',kend:'<b>King square:</b> you may still move your king one square, or end your turn.',gbonus:'<b>Golem bonus!</b> An ally touches the petrified enemy: click it to play it too, or skip.',
+    acell:'<b>Ally square!</b> Click another ally to play it right away.',kcell:'<b>King square!</b> Your king must move one square: pick where.',kfree:' You control a king square: you may also move your king one square (highlighted squares).',kend:'<b>Controlled squares:</b> you may still use your king square or watchtower, or end your turn.',tfree:' You control a watchtower: you may also ban a square.',tower:'Watchtower: ban a square',twPick:'<b>Watchtower:</b> click the square your opponent cannot use next turn.',elan:'<b>Momentum square!</b> Your character may take one more step: pick where, or stay here.',stay:'Stay here',holeLbl:'Hole',mapLbl:'Map',mapRandom:'Random map',mapNext:'The new map will be used next game.',
+    maps:{classic:['Classic','The original board: 2 ally squares, 2 king squares.'],river:['The River','A river splits the board: 3 bridges, momentum squares in the middle.'],portals:['The Portals','Two pairs of portals link the corners, a king square between holes.'],crater:['The Crater','A lake in the middle with a watchtower on its island: only the hyena can leap there.'],ramparts:['The Ramparts','Two walls with 3 gates each, a watchtower in the middle.']},gbonus:'<b>Golem bonus!</b> An ally touches the petrified enemy: click it to play it too, or skip.',
     move:t=>`move ${low(t)} one square (up, down, left, right).`,
     hint:{poisson:'pick a diagonal square.',golem:'click the enemy character to petrify.',ange:'click the square to ban for the enemy.',villageois:'pick the landing square.',hyene:'pick the square 2 steps away.',bouffon:'pick where your king goes.',doudou:'click the ally to swap with.',infirmiere:['click the lone ally (or the nurse) to move.','pick where the piece goes.'],sorciere:['click the enemy 2 squares away.','pick where to send the enemy.']},
     aiTurn:'The AI is playing…',aiThink:'The AI is thinking…',oppTurn:n=>`${n} is playing…`,winYou:'<b>You win the game!</b>',winAI:'<b>The AI wins the game.</b>',winP:n=>`<b>${n}</b> wins the game!`,winOpp:n=>`<b>${n}</b> wins the game.`,
@@ -392,7 +435,7 @@ const TX={
     over:'Game over',won:'Victory!',lost:'Defeat',byCap:'king captured',byForfeit:'resignation',byTimeout:'opponent away',aborted:'Game cancelled.',eloChange:d=>`Elo ${d>=0?'+':''}${d}`,
     again:'Play again',view:'See the board',findAgain:'New online game',claimHint:"Your opponent hasn't moved for 3 minutes.",wins:'wins',editAcct:'Edit account',
     localWin:p=>`${p} wins!`,score:(a,b,x,y)=>`Kings captured: ${a} ${x} – ${b} ${y}.`,
-    log:{shuffle:'Shuffle: 3 characters removed, 3 for each player.',king:v=>`${PN(v.p)} ${V(v.p,'place','places')} ${v.x?'a spare king':'the king'} on ${v.sq}.`,pass:v=>`${PN(v.p)} can't move: turn passed.`,dep:v=>`${PN(v.p)} ${V(v.p,'deploy','deploys')} ${low(v.t)} on ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'play','plays')} ${low(v.t)}.`,combo:v=>`Combo: ${low(v.t)} plays too.`,gb:v=>`Golem bonus: ${low(v.t)} plays too.`,ap:v=>`Ally square: ${low(v.t)} plays right away.`,km:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,kf:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,mv:v=>`${cap1(low(v.t))} moves to ${v.sq}.`,dg:v=>`The fish swims diagonally to ${v.sq}.`,hy:v=>`The hyena leaps to ${v.sq}.`,tp:v=>`The villager teleports to ${v.sq}.`,bf:v=>`The jester moves its king to ${v.sq}.`,gol:v=>`The golem petrifies the enemy ${low(v.t).replace(/^the /,'')}.`,ban:v=>`The angel bans ${v.sq}.`,nu:v=>`The nurse moves ${low(v.t)} to ${v.sq}.`,wi:v=>`The witch sends the enemy ${low(v.t).replace(/^the /,'')} to ${v.sq}.`,sw:v=>`The teddy swaps places with ${low(v.t)}, which plays.`,cap:v=>`${PN(v.p)} ${V(v.p,'capture','captures')} the ${v.p?'white':'black'} king!`,win:v=>`${PN(v.p)} ${V(v.p,'win','wins')} the game.`}}
+    log:{shuffle:'Shuffle: 3 characters removed, 3 for each player.',king:v=>`${PN(v.p)} ${V(v.p,'place','places')} ${v.x?'a spare king':'the king'} on ${v.sq}.`,pass:v=>`${PN(v.p)} can't move: turn passed.`,dep:v=>`${PN(v.p)} ${V(v.p,'deploy','deploys')} ${low(v.t)} on ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'play','plays')} ${low(v.t)}.`,combo:v=>`Combo: ${low(v.t)} plays too.`,gb:v=>`Golem bonus: ${low(v.t)} plays too.`,ap:v=>`Ally square: ${low(v.t)} plays right away.`,km:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,kf:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,pt:v=>`Portal: ${low(v.t)} comes out on ${v.sq}.`,el:v=>`Momentum: ${low(v.t)} moves to ${v.sq}.`,tb:v=>`Watchtower: ${v.p?'Black':'White'} bans ${v.sq}.`,mv:v=>`${cap1(low(v.t))} moves to ${v.sq}.`,dg:v=>`The fish swims diagonally to ${v.sq}.`,hy:v=>`The hyena leaps to ${v.sq}.`,tp:v=>`The villager teleports to ${v.sq}.`,bf:v=>`The jester moves its king to ${v.sq}.`,gol:v=>`The golem petrifies the enemy ${low(v.t).replace(/^the /,'')}.`,ban:v=>`The angel bans ${v.sq}.`,nu:v=>`The nurse moves ${low(v.t)} to ${v.sq}.`,wi:v=>`The witch sends the enemy ${low(v.t).replace(/^the /,'')} to ${v.sq}.`,sw:v=>`The teddy swaps places with ${low(v.t)}, which plays.`,cap:v=>`${PN(v.p)} ${V(v.p,'capture','captures')} the ${v.p?'white':'black'} king!`,win:v=>`${PN(v.p)} ${V(v.p,'win','wins')} the game.`}}
 };
 const T=()=>TX[LANG];
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
@@ -412,12 +455,26 @@ document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="
 const art=t=>t==='roi'?`<svg viewBox="0 0 100 100" aria-hidden="true">${CROWN}</svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ci-${t}" width="100" height="100"/></svg>`;
 const token=q=>q.t==='roi'?`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="56" rx="46" ry="44" fill="#0005"/><use href="#ci-roi${q.o}" x="3" y="3" width="94" height="94"/></svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="56" rx="46" ry="44" fill="#0005"/><circle cx="50" cy="50" r="45" fill="${q.o?'#1c1817':'#f6f2ea'}" stroke="${q.o?'#000':'#b3aa9c'}" stroke-width="3"/><circle cx="50" cy="50" r="38.5" fill="${q.o?'#161312':'#fff'}" stroke="${q.o?'#4d4540':'#d8d0c2'}" stroke-width="3"/><use href="#ci-${q.t}${q.o?'N':''}" x="12.5" y="12.5" width="75" height="75"/></svg>`;
 const avatar=a=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ci-${TYPES.includes(a)?a:'poisson'}" width="100" height="100"/></svg>`;
-const SPI={A:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#2d5f93" stroke-width="4"/><circle cx="39" cy="40" r="8" fill="#2d5f93"/><path d="M25 66Q25 52 39 52Q53 52 53 66Z" fill="#2d5f93"/><circle cx="61" cy="40" r="8" fill="#2d5f93"/><path d="M47 66Q47 52 61 52Q75 52 75 66Z" fill="#2d5f93"/></svg>`,K:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#9a6a12" stroke-width="4"/><path d="M30 64L27 38L40 49L50 32L60 49L73 38L70 64Z" fill="#9a6a12"/></svg>`};
+const SPI={A:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#2d5f93" stroke-width="4"/><circle cx="39" cy="40" r="8" fill="#2d5f93"/><path d="M25 66Q25 52 39 52Q53 52 53 66Z" fill="#2d5f93"/><circle cx="61" cy="40" r="8" fill="#2d5f93"/><path d="M47 66Q47 52 61 52Q75 52 75 66Z" fill="#2d5f93"/></svg>`,K:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#9a6a12" stroke-width="4"/><path d="M30 64L27 38L40 49L50 32L60 49L73 38L70 64Z" fill="#9a6a12"/></svg>`,
+  P:c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="${c}" stroke-width="4"/><path d="M50 50m-3 0a3 3 0 1 1 6 0a9 9 0 1 1-18 0a15 15 0 1 1 30 0a21 21 0 1 1-42 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/></svg>`,
+  T:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#5d554b" stroke-width="4"/><path d="M36 72V42h-4V28h8v6h5v-6h10v6h5v-6h8v14h-4v30Z" fill="#5d554b"/><rect x="46" y="48" width="8" height="10" rx="4" fill="#fff8"/></svg>`,
+  E:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#2f7a2a" stroke-width="4"/><path d="M56 22L32 54h16l-6 26 26-34H52Z" fill="#2f7a2a"/></svg>`};
+// couleur d'un portail : les deux portails reliés (symétriques) partagent la même
+const pairOf=(r,c)=>(r<4)===(c<4)?0:1;
+const PCOL=['#6a3fa0','#c0601a'];
+function tileSvg(x,r,c){if(x==='P')return SPI.P(PCOL[pairOf(r,c)]);return SPI[x]||''}
+// mini plateau d'une carte (accueil)
+function mapSvg(m){
+  const col={'#':'#2f6fae','=':'#b98552',A:'#7fb2e5',K:'#f0c548',T:'#8f877c',E:'#8fd27a'};let h='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=m.t[r*N+c];const f=x==='P'?['#b98be6','#f29a4a'][pairOf(r,c)]:col[x]||((r+c)%2?'#dcb77a':'#f0d9a8');h+=`<rect x="${c*10}" y="${r*10}" width="10" height="10" fill="${f}"/>`}
+  return `<svg viewBox="0 0 90 90" aria-hidden="true">${h}</svg>`;
+}
 
 // ---------- État ----------
 let G=null,mode='ai',hist=[],plan=[],aiT=null,thinking=false,hover=null,ON=null;
 const AI=1,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ui={pick:null,mode:'mv',sub:null,actKey:''};
+const ui={pick:null,mode:'mv',sub:null,actKey:'',tw:false};
+let MAPSEL=0;try{const v=localStorage.getItem('fm-map');if(v!==null&&+v>=-1&&+v<MAPS.length)MAPSEL=+v}catch(x){}
 const who=()=>G.pend.length?G.pend[0]:G.turn;
 const human=()=>{
   if(!G||G.win>=0)return false;
@@ -441,6 +498,7 @@ function aiStep(){
 }
 function doPlan(){const a=plan.shift();if(!a||a.auto){plan=[];render();kick();return}commit(apply(G,a))}
 function fixUI(){
+  if(!G||!['select','kend'].includes(G.step.k)||!legal(G,'full').some(a=>a.a==='tb'))ui.tw=false;
   if(!G||G.step.k!=='act'){ui.actKey='';return}
   const L=legal(G,'full'),hm=L.some(a=>a.a==='mv'),ha=L.some(a=>a.a!=='mv'&&a.a!=='end');
   const k=G.step.id+'-'+G.played.length;
@@ -453,7 +511,8 @@ function targets(){
   const L=legal(G,'full'),st=G.step;
   if(G.pend.length){for(const a of L)out.push({r:a.r,c:a.c,a,cls:'t-place'});return out}
   if(st.k==='deploy'){if(ui.pick)for(const a of L)if(a.t===ui.pick)out.push({r:a.r,c:a.c,a,cls:'t-place'});return out}
-  if(st.k==='select'||st.k==='kend'){for(const a of L){if(a.a==='sel'){const q=byId(G,a.id);out.push({r:q.r,c:q.c,a,cls:'t-sel'})}else if(a.a==='kf'){const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:q?'t-cap':'t-go'})}}return out}
+  if(st.k==='elan'){for(const a of L)if(a.a==='el'){const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:q?'t-cap':'t-go'})}return out}
+  if(st.k==='select'||st.k==='kend'){for(const a of L){if(ui.tw){if(a.a==='tb')out.push({r:a.r,c:a.c,a,cls:'t-ban'});continue}if(a.a==='sel'){const q=byId(G,a.id);out.push({r:q.r,c:q.c,a,cls:'t-sel'})}else if(a.a==='kf'){const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:q?'t-cap':'t-go'})}}return out}
   if(st.k==='combo'){const q=byId(G,st.id);out.push({r:q.r,c:q.c,a:{a:'combo'},cls:'t-sel'});return out}
   if(st.k==='gbonus'||st.k==='acell'){for(const id of st.ids){const q=byId(G,id);out.push({r:q.r,c:q.c,a:{a:st.k==='gbonus'?'gb':'ap',id},cls:'t-sel'})}return out}
   if(st.k==='kcell'){for(const a of L){const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:q?'t-cap':'t-go'})}return out}
@@ -490,13 +549,14 @@ function render(){
     const q=at(G,r,c),t=T0.find(x=>x.r===r&&x.c===c),cl=['cell'];
     if((r+c)%2)cl.push('d');
     if(setup>=0&&home(setup,r))cl.push('home');
-    if(SP[r*N+c])cl.push('s'+SP[r*N+c]);
+    const x=tile(G,r,c);
+    if(x==='#')cl.push('hole');else if(x==='=')cl.push('br');else if(x==='P')cl.push('sP'+pairOf(r,c));else if(x!=='.')cl.push('s'+x);
     if(bans.has(r*N+c))cl.push('ban');
     if(q&&st.k==='act'&&q.id===st.id&&!G.pend.length)cl.push('active');
     if(q&&q.t!=='roi'&&G.blk[q.o].includes(q.id))cl.push('blk');
     if(t)cl.push(t.cls);
-    const lab=(q?(q.o?T().black:T().white)+' : '+(q.t==='roi'?'roi':C(q.t).n):'—')+' '+sq(r,c);
-    h+=`<button type="button" class="${cl.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${ESC(lab)}">${c===0?`<span class="co">${N-r}</span>`:''}${SP[r*N+c]?SPI[SP[r*N+c]]:''}${q?token(q).replace('<svg ',`<svg class="tk" data-id="${q.id}" `):''}${cl.includes('blk')?'<span class="lock">✕</span>':''}</button>`;
+    const lab=(x==='#'?T().holeLbl:q?(q.o?T().black:T().white)+' : '+(q.t==='roi'?'roi':C(q.t).n):'—')+' '+sq(r,c);
+    h+=`<button type="button" class="${cl.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${ESC(lab)}">${c===0?`<span class="co">${N-r}</span>`:''}${tileSvg(x,r,c)}${q?token(q).replace('<svg ',`<svg class="tk" data-id="${q.id}" `):''}${cl.includes('blk')?'<span class="lock">✕</span>':''}</button>`;
   }
   const prev={};
   for(const e of document.querySelectorAll('#board svg.tk'))prev[e.dataset.id]=e.getBoundingClientRect();
@@ -539,17 +599,22 @@ function renderPanel(){
     }else if(st.k==='acell')b+=`<button type="button" class="b" data-x="apskip">${tx.nobody}</button>`;
     else if(st.k==='gbonus')b+=`<button type="button" class="b" data-x="gskip">${tx.noAlly}</button>`;
     else if(st.k==='combo')b+=`<button type="button" class="b gold" data-x="combo">${ESC(tx.playX(byId(G,st.id).t))}</button><button type="button" class="b" data-x="skip">${tx.endTurn}</button>`;
-    else if(st.k==='kend')b+=`<button type="button" class="b gold" data-x="kskip">${tx.endTurn}</button>`;
-    else if(st.k==='select'&&legal(G,'full')[0].a==='pass')b+=`<button type="button" class="b gold" data-x="pass">${tx.pass}</button>`;
+    else if(st.k==='elan')b+=`<button type="button" class="b" data-x="eskip">${tx.stay}</button>`;
+    else if(st.k==='select'||st.k==='kend'){
+      const L=legal(G,'full');
+      if(L.some(a=>a.a==='tb'))b+=`<button type="button" class="b ${ui.tw?'on':''}" data-m="tw">${tx.tower}</button>`;
+      if(st.k==='kend')b+=`<button type="button" class="b gold" data-x="kskip">${tx.endTurn}</button>`;
+      else if(L[0].a==='pass')b+=`<button type="button" class="b gold" data-x="pass">${tx.pass}</button>`;
+    }
   }
   $('btns').innerHTML=b;
-  let tl='';
+  let tl=`<span class="mapnm">${tx.mapLbl} : ${ESC(tx.maps[MAPS[G.map|0].id][0])}</span>`;
   if(mode==='online'){
     if(ON&&!ON.res&&G.win<0){
       tl+=`<button class="b red" type="button" id="t-forfeit">${tx.forfeit}</button>`;
       if(!human()&&Date.now()-ON.ts>180000)tl+=`<button class="b gold" type="button" id="t-claim" title="${ESC(tx.claimHint)}">${tx.claim}</button>`;
     }else tl+=`<button class="b gold" type="button" id="t-find">${tx.findAgain}</button>`;
-  }else tl+=`<button class="b" type="button" id="t-undo" ${!hist.length||thinking?'disabled':''}>${tx.undo}</button><button class="b" type="button" id="t-new">${tx.newGame}</button>`;
+  }else tl+=`<select id="t-map" aria-label="${tx.mapLbl}">${[[-1,tx.mapRandom],...MAPS.map((m,i)=>[i,tx.maps[m.id][0]])].map(([v,n])=>`<option value="${v}" ${v===MAPSEL?'selected':''}>${ESC(n)}</option>`).join('')}</select><button class="b" type="button" id="t-undo" ${!hist.length||thinking?'disabled':''}>${tx.undo}</button><button class="b" type="button" id="t-new">${tx.newGame}</button>`;
   $('tools').innerHTML=tl;
   renderInfo();
   $('log').innerHTML=G.log.slice(0,14).map(e=>`<li>${ESC(logLine(e))}</li>`).join('');
@@ -581,7 +646,9 @@ function sayText(){
   const me=mode==='2p'?`<b>${PN(p)}</b> : `:'';
   if(G.pend.length)return me+(G.kp[p]?tx.spareKing:tx.placeKing);
   if(st.k==='deploy')return me+(ui.pick?tx.deployPut(ui.pick):tx.deployPick);
-  if(st.k==='select')return me+(legal(G,'full')[0].a==='pass'?tx.stuck:tx.select)+(legal(G,'full').some(a=>a.a==='kf')?tx.kfree:'');
+  if(ui.tw)return me+tx.twPick;
+  if(st.k==='elan')return me+tx.elan;
+  if(st.k==='select')return me+(legal(G,'full')[0].a==='pass'?tx.stuck:tx.select)+(legal(G,'full').some(a=>a.a==='kf')?tx.kfree:'')+(legal(G,'full').some(a=>a.a==='tb')?tx.tfree:'');
   if(st.k==='kend')return me+tx.kend;
   if(st.k==='combo')return me+tx.combo(byId(G,st.id).t);
   if(st.k==='acell')return me+tx.acell;
@@ -599,7 +666,7 @@ function startLocal(m){
   leaveOnline();
   mode=m;clearTimeout(aiT);aiT=null;plan=[];hist=[];hover=null;thinking=false;
   Object.assign(ui,{pick:null,mode:'mv',sub:null,actKey:''});
-  G=F.newGame();location.hash='play';show('play');render();kick();
+  G=F.newGame(MAPSEL<0?Math.floor(Math.random()*MAPS.length):MAPSEL);location.hash='play';show('play');render();kick();
 }
 function showLocalWin(){
   if(!G||G.win<0||mode==='online')return;
@@ -628,12 +695,18 @@ function show(v){
   if(v==='rank')renderRank();
   window.scrollTo(0,0);
 }
+function renderMaps(){
+  const e=$('maps');if(!e)return;const tx=T();
+  e.innerHTML=MAPS.map((m,i)=>`<button type="button" class="mapc ${MAPSEL===i?'on':''}" data-map="${i}">${mapSvg(m)}<b>${ESC(tx.maps[m.id][0])}</b><small>${ESC(tx.maps[m.id][1])}</small></button>`).join('')
+    +`<button type="button" class="mapc ${MAPSEL<0?'on':''}" data-map="-1"><svg viewBox="0 0 90 90" aria-hidden="true"><rect width="90" height="90" fill="#3b2a6b"/><text x="45" y="62" text-anchor="middle" font-size="52" font-weight="900" fill="#f2b632">?</text></svg><b>${ESC(tx.mapRandom)}</b><small>${LANG==='fr'?'Une des 5 cartes, tirée au hasard.':'One of the 5 maps, at random.'}</small></button>`;
+}
+function setMap(v){MAPSEL=v;try{localStorage.setItem('fm-map',String(v))}catch(x){}renderMaps()}
 function applyLang(){
   document.documentElement.lang=LANG;document.documentElement.dataset.lang=LANG;
   for(const b of document.querySelectorAll('.lang button'))b.classList.toggle('on',b.dataset.l===LANG);
   $('cast').innerHTML=TYPES.map(t=>`<div>${art(t)}<b>${ESC(C(t).n)}</b><small>${CH[t].k}</small></div>`).join('');
   for(const l of['fr','en'])$('rules-'+l).innerHTML=TYPES.map(t=>`<li><b>${ESC(CHT[l][t].n)}</b> (${CH[t].k}) : ${ESC(CHT[l][t].d)}</li>`).join('');
-  renderAcct();renderRank();if(G&&$('v-play').classList.contains('on'))render();
+  renderAcct();renderRank();renderMaps();if(G&&$('v-play').classList.contains('on'))render();
 }
 
 // ---------- Comptes, classement, en ligne (Supabase + connexion Discord) ----------
@@ -800,6 +873,7 @@ $('board').addEventListener('mouseover',e=>{const b=e.target.closest('.cell');if
 $('players').addEventListener('click',e=>{const b=e.target.closest('.cd');if(!b||b.disabled)return;ui.pick=b.dataset.t;render()});
 $('btns').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!human())return;
+  if(b.dataset.m==='tw'){ui.tw=!ui.tw;render();return}
   if(b.dataset.m){ui.mode=b.dataset.m;ui.sub=null;render();return}
   if(b.dataset.x)act({a:b.dataset.x});
 });
@@ -813,6 +887,7 @@ $('tools').addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');
+  const mc=e.target.closest('[data-map]');if(mc)setMap(+mc.dataset.map);
   if(g){const m=g.dataset.go;if(m==='online')findMatch();else startLocal(m)}
   if(e.target.closest('#acct-btn'))openAcct();
   const l=e.target.closest('.lang button');
@@ -822,6 +897,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
 });
 $('acct-form').addEventListener('submit',saveAcct);
+document.addEventListener('change',e=>{if(e.target.id!=='t-map')return;setMap(+e.target.value);if(!hist.length&&mode!=='online')startLocal(mode);else toast(T().mapNext)});
 $('mm-cancel').addEventListener('click',stopSearch);
 $('dlg-mm').addEventListener('cancel',e=>{e.preventDefault();stopSearch()});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
