@@ -47,12 +47,14 @@ const home=(o,r)=>o===0?r>=N-2:r<2;
 const nbrs=(s,r,c)=>D4.map(d=>at(s,r+d[0],c+d[1])).filter(Boolean);
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function newGame(m){
+function newGame(m,ex){
   const d=shuffle(Object.keys(CH));
+  // mode expert : 2 jetons retirés, puis sélection à tour de rôle (les Noirs choisissent en premier) jusqu'à 4 chacun
+  if(ex)return {...newGame(m),ex:1,pool:d.slice(2),hand:[[],[]],out:d.slice(0,2),pend:[],turn:1,step:{k:'draft'},log:[['draft',{}]]};
   // on retire tous les personnages sauf 8, puis 4 pour chaque joueur
   return {map:m>=0&&m<MAPS.length?m:0,zb:[],prot:[[],[]],kb:-1,pc:[],hand:[d.slice(-8,-4),d.slice(-4)],out:d.slice(0,-8),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,kmv:0,tmv:0,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
 }
-function clone(s){return {...s,pc:s.pc.map(q=>({...q})),hand:s.hand.map(h=>h.slice()),cap:s.cap.slice(),kp:s.kp.slice(),pend:s.pend.slice(),ban:s.ban.map(b=>b.slice()),blk:s.blk.map(b=>b.slice()),played:s.played.slice(),stack:s.stack.map(x=>({...x})),tq:s.tq.slice(),step:{...s.step},zb:(s.zb||[]).map(z=>({...z,p:{...z.p},cells:z.cells.slice()})),prot:(s.prot||[[],[]]).map(x=>x.slice())}}
+function clone(s){return {...s,pc:s.pc.map(q=>({...q})),hand:s.hand.map(h=>h.slice()),cap:s.cap.slice(),kp:s.kp.slice(),pend:s.pend.slice(),ban:s.ban.map(b=>b.slice()),blk:s.blk.map(b=>b.slice()),played:s.played.slice(),stack:s.stack.map(x=>({...x})),tq:s.tq.slice(),step:{...s.step},pool:s.pool?s.pool.slice():undefined,zb:(s.zb||[]).map(z=>({...z,p:{...z.p},cells:z.cells.slice()})),prot:(s.prot||[[],[]]).map(x=>x.slice())}}
 // journal : entrées [clé, paramètres], traduites à l'affichage
 function lg(s,k,v){if(!QUIET)s.log=[[k,v||{}],...s.log].slice(0,40)}
 
@@ -127,6 +129,7 @@ function legal(s,m){
   use(s);
   if(s.win>=0)return[];
   const L=[];
+  if(s.step.k==='draft')return s.pool.map(t=>({a:'pick',t}));
   if(s.pend.length){
     const p=s.pend[0],first=!s.kp[p];
     for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(inB(r,c)&&!at(s,r,c)&&(!first||home(p,r))&&!s.ban[1-p].includes(r*N+c)&&!boxed(s,{r,c}))L.push({a:'king',r,c});
@@ -272,6 +275,11 @@ function apply0(s0,a){
   use(s0);
   const s=clone(s0),p=s.turn,o=1-p;CUR=s;
   switch(a.a){
+    case 'pick':{
+      s.pool.splice(s.pool.indexOf(a.t),1);s.hand[p].push(a.t);lg(s,'pick',{p,t:a.t});
+      if(s.hand[0].length>=4&&s.hand[1].length>=4){s.out=s.out.concat(s.pool);s.pool=[];s.pend=[0,1];s.turn=0;s.step={k:'deploy'}}
+      else s.turn=o;
+      return s}
     case 'king':{const w=s.pend.shift();s.pc.push({id:s.nid++,t:'roi',o:w,r:a.r,c:a.c});s.kp[w]++;lg(s,'king',{p:w,x:s.kp[w]>1,sq:sq(a.r,a.c)});return s}
     case 'pass':lg(s,'pass',{p});endTurn(s);return s;
     case 'dep':{s.hand[p].splice(s.hand[p].indexOf(a.t),1);const id=s.nid++;s.pc.push({id,t:a.t,o:p,r:a.r,c:a.c});lg(s,'dep',{p,t:a.t,sq:sq(a.r,a.c)});startAct(s,id);land(s,byId(s,id));post(s);return s}
@@ -321,7 +329,7 @@ function apply0(s0,a){
 }
 
 // ---------- IA ----------
-function key(s){const st=s.step;return s.turn+st.k+(st.id||0)+'.'+(st.mv|0)+(st.ab|0)+'|'+s.pc.map(q=>q.id+':'+q.r+q.c).join(',')+'|'+s.ban.join(';')+'|'+s.blk.join(';')+'|'+s.played.join(',')+(s.combo?1:0)+(s.kmv?1:0)+(s.tmv?1:0)+'|'+JSON.stringify(s.zb||[])+(s.prot||[]).join(';')+s.kb+s.cap+s.pend+s.hand.map(h=>h.join('')).join('/')+JSON.stringify(s.stack)}
+function key(s){const st=s.step;return s.turn+st.k+(st.id||0)+'.'+(st.mv|0)+(st.ab|0)+'|'+s.pc.map(q=>q.id+':'+q.r+q.c).join(',')+'|'+s.ban.join(';')+'|'+s.blk.join(';')+'|'+s.played.join(',')+(s.combo?1:0)+(s.kmv?1:0)+(s.tmv?1:0)+'|'+JSON.stringify(s.zb||[])+(s.prot||[]).join(';')+s.kb+s.cap+s.pend+(s.pool||[]).join('')+s.hand.map(h=>h.join('')).join('/')+JSON.stringify(s.stack)}
 function kingCell(s,o){
   use(s);
   const first=!s.kp[o];
@@ -375,8 +383,11 @@ function evalS(s,p){
   if(ek&&open(ek)<=1)v+=40;
   return v;
 }
+// choix de l'IA en mode expert : les personnages les plus forts d'abord, avec un peu de hasard
+const RANK=['conquerant','golem','chevalier','doudou','hyene','villageois','bouffon','druide','photographe','sorciere','ange','zombie','barde','infirmiere','poisson'];
 function decide(s){
   use(s);
+  if(s.step.k==='draft'){const L=s.pool.slice().sort((a,b)=>RANK.indexOf(a)-RANK.indexOf(b)+(Math.random()-.5)*4);return[{a:'pick',t:L[0]}]}
   const p=s.turn;QUIET=true;
   try{
     const outs=outcomes(s,p,16000);
