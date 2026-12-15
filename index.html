@@ -288,7 +288,7 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
       <ul><li><b>Trou / eau :</b> personne ne peut y aller ni le traverser. Seule la hyène peut bondir par-dessus un trou.</li>
       <li><b>Pont :</b> une case normale au milieu de l'eau.</li>
       <li><b>Case allié (bleue) :</b> un de tes personnages y arrive, tu peux jouer tout de suite un autre allié.</li>
-      <li><b>Case roi (dorée) :</b> tant qu'un de tes personnages est dessus, tu peux déplacer ton roi d'une case une fois par tour, avant de choisir ton personnage ou à la fin de ton tour. Ça ne compte pas comme jouer un personnage.</li>
+      <li><b>Case roi (dorée) :</b> tant qu'un de tes personnages est dessus, tu peux déplacer ton roi d'une case une fois par tour, avant de choisir ton personnage ou à la fin de ton tour. Ça ne compte pas comme jouer un personnage. Le roi ne peut bouger que s'il est à côté d'un allié, ou si la case où il va est à côté d'un allié.</li>
       <li><b>Portail (violet ou orange) :</b> un de tes personnages y arrive, il ressort aussitôt par le portail de la même couleur, de l'autre côté du plateau, s'il est libre et pas banni pour toi.</li>
       <li><b>Tour de guet (grise) :</b> tant qu'un de tes personnages est dessus, une fois par tour, tu peux bannir une case pour l'adversaire pendant son prochain tour (jamais une case de roi). Ça ne compte pas comme jouer un personnage.</li>
       <li><b>Case élan (verte) :</b> un de tes personnages y arrive, il peut tout de suite faire un pas de plus.</li>
@@ -324,7 +324,7 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
       <ul><li><b>Hole / water:</b> nobody can enter or cross it. Only the hyena can leap over a hole.</li>
       <li><b>Bridge:</b> a normal square in the middle of the water.</li>
       <li><b>Ally square (blue):</b> when one of your characters lands there, you may play another ally right away.</li>
-      <li><b>King square (gold):</b> while one of your characters stands on it, you may move your king one square once per turn, before picking your character or at the end of your turn. It doesn't count as playing a character.</li>
+      <li><b>King square (gold):</b> while one of your characters stands on it, you may move your king one square once per turn, before picking your character or at the end of your turn. It doesn't count as playing a character. The king can only move if it stands next to an ally, or if the square it moves to is next to an ally.</li>
       <li><b>Portal (purple or orange):</b> when one of your characters lands there, it comes out of the portal of the same colour on the other side of the board, if that one is free and not banned for you.</li>
       <li><b>Watchtower (grey):</b> while one of your characters stands on it, once per turn you may ban a square for your opponent's next turn (never a king's square). It doesn't count as playing a character.</li>
       <li><b>Momentum square (green):</b> when one of your characters lands there, it may take one more step right away.</li>
@@ -364,7 +364,7 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=8af40232"></script>
-<script src="engine.js?v=e8ae0015"></script>
+<script src="engine.js?v=90fa10fd"></script>
 <script src="tokens.js?v=bb7b5356"></script>
 <script>
 {
@@ -484,9 +484,10 @@ const human=()=>{
 };
 
 function act(a){
+  const prev=G;
   if(mode!=='online'){hist.push(G);if(hist.length>300)hist.shift()}
   commit(apply(G,a));
-  if(mode==='online')pushState(a);
+  if(mode==='online')pushState(a,prev);
 }
 function commit(s){G=s;ui.sub=null;fixUI();render();kick();if(G.win>=0&&mode!=='online')setTimeout(showLocalWin,500)}
 function kick(){if(mode!=='ai'||!G||G.win>=0||human()||aiT)return;aiT=setTimeout(aiStep,450)}
@@ -611,6 +612,7 @@ function renderPanel(){
   let tl=`<span class="mapnm">${tx.mapLbl} : ${ESC(tx.maps[MAPS[G.map|0].id][0])}</span>`;
   if(mode==='online'){
     if(ON&&!ON.res&&G.win<0){
+      if(ON.canUndo)tl+=`<button class="b" type="button" id="t-undo-on">${tx.undo}</button>`;
       tl+=`<button class="b red" type="button" id="t-forfeit">${tx.forfeit}</button>`;
       if(!human()&&Date.now()-ON.ts>180000)tl+=`<button class="b gold" type="button" id="t-claim" title="${ESC(tx.claimHint)}">${tx.claim}</button>`;
     }else tl+=`<button class="b gold" type="button" id="t-find">${tx.findAgain}</button>`;
@@ -814,6 +816,7 @@ async function joinMatch(id){
 function onRow(x){
   if(!ON||ON.mid!==x.id)return;
   if(x.seq>ON.seq){ON.seq=x.seq;G=x.state;ui.sub=null;fixUI()}
+  if(x.seq>=ON.seq){const h=Array.isArray(x.hist)?x.hist:[];ON.canUndo=x.status==='live'&&h.length>0&&h[h.length-1].by===ON.me}
   ON.ts=Date.parse(x.updated_at);
   if(x.status==='done'&&!ON.res){ON.res={w:x.winner,by:x.reason};settle(x)}
   render();
@@ -830,11 +833,22 @@ function leaveOnline(){
 let wq=Promise.resolve();
 function pushState(a){
   if(!ON)return;
-  const mid=ON.mid,seq=ON.seq++;ON.ts=Date.now();
+  const mid=ON.mid,seq=ON.seq++;ON.ts=Date.now();ON.canUndo=G.win<0;
   wq=wq.then(async()=>{
     if(!ON||ON.mid!==mid)return;
     const r=await fn('move',{match:mid,seq,action:a});
     if(r.error){toast(T().err);await resync()}
+  });
+}
+// annuler le dernier coup (le serveur vérifie que c'est le nôtre et que l'adversaire n'a pas rejoué)
+function undoOnline(){
+  if(!ON||ON.res)return;
+  const mid=ON.mid;ON.canUndo=false;render();
+  wq=wq.then(async()=>{
+    if(!ON||ON.mid!==mid)return;
+    const r=await fn('undo',{match:mid});
+    if(r.error)toast(T().err);
+    await resync();
   });
 }
 function endOnline(res){
@@ -882,6 +896,7 @@ $('tools').addEventListener('click',e=>{
   if(id==='t-undo'&&hist.length&&!thinking){clearTimeout(aiT);aiT=null;plan=[];G=hist.pop();ui.pick=null;ui.sub=null;ui.actKey='';fixUI();render()}
   if(id==='t-new')startLocal(mode==='online'?'ai':mode);
   if(id==='t-find')findMatch();
+  if(id==='t-undo-on'&&ON&&ON.canUndo)undoOnline();
   if(id==='t-forfeit')msg(tx.forfeitQ,tx.forfeitP,[[tx.yes,'red',()=>endOnline({w:1-ON.me,by:'forfeit'})],[tx.no,'',null]]);
   if(id==='t-claim')endOnline({w:ON.me,by:'timeout'});
 });

@@ -140,8 +140,15 @@ function land(s,Q){
 }
 // case contrôlée = un de ses personnages est dessus
 const ctrl=(s,p,x)=>s.pc.some(q=>q.o===p&&q.t!=='roi'&&MP.sp[q.r*N+q.c]===x);
-// déplacement libre du roi : une fois par tour tant qu'on contrôle une case roi, hors action de personnage
-function kFree(s){return !s.kmv&&ctrl(s,s.turn,'K')?kSteps(s).map(a=>({a:'kf',r:a.r,c:a.c})):[]}
+// déplacement libre du roi : une fois par tour tant qu'on contrôle une case roi, hors action de personnage,
+// seulement si le roi est adjacent à un allié OU si la case d'arrivée est adjacente à un allié
+function kFree(s){
+  const p=s.turn,K=king(s,p);
+  if(s.kmv||!K||!ctrl(s,p,'K'))return[];
+  const ally=(r,c)=>nbrs(s,r,c).some(q=>q.o===p&&q.t!=='roi');
+  const near=ally(K.r,K.c);
+  return kSteps(s).filter(a=>near||ally(a.r,a.c)).map(a=>({a:'kf',r:a.r,c:a.c}));
+}
 // tour de guet : une fois par tour, bannir une case pour l'adversaire (jamais une case de roi)
 function tFree(s,m){
   if(s.tmv||!ctrl(s,s.turn,'T'))return[];
