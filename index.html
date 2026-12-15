@@ -264,7 +264,7 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
       <p>On capture le roi en arrivant sur sa case ; les autres pièces font barrage. <b>La première capture gagne la partie.</b></p>
       <h3>Cases stratégiques</h3>
       <ul><li><b>Case allié (bleue, C6 et G4) :</b> un de tes personnages y arrive, tu peux jouer tout de suite un autre allié.</li>
-      <li><b>Case roi (dorée, G6 et C4) :</b> un de tes personnages y arrive, ton roi doit bouger d'une case.</li></ul>
+      <li><b>Case roi (dorée, G6 et C4) :</b> tant qu'un de tes personnages est dessus, tu peux déplacer ton roi d'une case une fois par tour, avant de choisir ton personnage ou à la fin de ton tour. Ça ne compte pas comme jouer un personnage.</li></ul>
       <h3>Les personnages</h3>
       <ul id="rules-fr"></ul>
     </div>
@@ -287,7 +287,7 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
       <p>Capture the king by landing on its square; other pieces block. <b>The first capture wins the game.</b></p>
       <h3>Strategic squares</h3>
       <ul><li><b>Ally square (blue, C6 and G4):</b> when one of your characters lands there, you may play another ally right away.</li>
-      <li><b>King square (gold, G6 and C4):</b> when one of your characters lands there, your king must move one square.</li></ul>
+      <li><b>King square (gold, G6 and C4):</b> while one of your characters stands on it, you may move your king one square once per turn, before picking your character or at the end of your turn. It doesn't count as playing a character.</li></ul>
       <h3>The characters</h3>
       <ul id="rules-en"></ul>
     </div>
@@ -357,13 +357,13 @@ const TX={
     placeKing:'posez votre roi dans vos deux rangées les plus proches (cases en surbrillance).',spareKing:"votre roi a été capturé. Posez un roi de secours sur n'importe quelle case libre.",
     deployPick:'choisissez un personnage de votre main, posez-le à côté de votre roi, puis jouez-le.',deployPut:t=>`posez ${low(t)} sur une case à côté de votre roi, puis jouez-le.`,
     select:'choisissez un personnage à jouer.',stuck:'aucun personnage ne peut jouer. Passez le tour.',combo:t=>`<b>Combo !</b> Votre pièce finit à côté d'un seul allié : vous pouvez jouer ${low(t)}.`,
-    acell:'<b>Case allié !</b> Cliquez un autre allié pour le jouer tout de suite.',kcell:"<b>Case roi !</b> Votre roi doit bouger d'une case : choisissez où.",gbonus:"<b>Bonus du golem !</b> Un allié touche l'ennemi pétrifié : cliquez-le pour le jouer aussi, ou passez.",
+    acell:'<b>Case allié !</b> Cliquez un autre allié pour le jouer tout de suite.',kcell:"<b>Case roi !</b> Votre roi doit bouger d'une case : choisissez où.",kfree:" Vous contrôlez une case roi : vous pouvez aussi déplacer votre roi d'une case (cases en surbrillance).",kend:"<b>Case roi :</b> vous pouvez encore déplacer votre roi d'une case, ou finir le tour.",gbonus:"<b>Bonus du golem !</b> Un allié touche l'ennemi pétrifié : cliquez-le pour le jouer aussi, ou passez.",
     move:t=>`déplacez ${low(t)} d'une case (haut, bas, gauche, droite).`,
     hint:{poisson:'choisissez une case en diagonale.',golem:'cliquez le personnage ennemi à pétrifier.',ange:"cliquez la case à interdire à l'ennemi.",villageois:"choisissez la case d'arrivée.",hyene:'choisissez la case, 2 cases plus loin.',bouffon:'choisissez où va votre roi.',doudou:"cliquez l'allié avec qui échanger.",infirmiere:["cliquez l'allié isolé (ou l'infirmière) à déplacer.",'choisissez où va la pièce.'],sorciere:["cliquez l'ennemi à 2 cases.","choisissez où envoyer l'ennemi."]},
     aiTurn:"L'IA joue…",aiThink:"L'IA réfléchit…",oppTurn:n=>`${n} joue…`,winYou:'<b>Vous gagnez la partie !</b>',winAI:"<b>L'IA gagne la partie.</b>",winP:n=>`<b>${n}</b> gagnent la partie !`,winOpp:n=>`<b>${n}</b> gagne la partie.`,
     baseMove:'Mouvement de base',oblig:' (obligatoire)',end:'Terminer',playX:t=>`Jouer ${low(t)}`,endTurn:'Finir le tour',noAlly:"Ne pas jouer d'allié",nobody:'Ne jouer personne',pass:'Passer le tour',
     undo:'Annuler le coup',newGame:'Nouvelle partie',forfeit:'Abandonner',claim:'Réclamer la victoire',home:'Accueil',
-    kingInfo:'Ne bouge jamais, sauf avec le bouffon ou une case roi. Une pièce adverse qui arrive sur sa case le capture.',petrified:'Pétrifié ce tour-ci.',
+    kingInfo:'Ne bouge que grâce au bouffon ou à une case roi contrôlée. Une pièce adverse qui arrive sur sa case le capture.',petrified:'Pétrifié ce tour-ci.',
     rank:'#',player:'Joueur',elo:'Elo',wl:'V / D',noRank:"Personne n'a encore joué en ligne. Connecte-toi avec Discord et lance la première partie !",noDb:"Le site n'est pas encore relié à sa base de données (config.js).",
     mmTxt:n=>n>1?`${n} joueurs en recherche…`:"Tu es le seul joueur en recherche pour l'instant. Partage le lien du site à un ami !",
     needDb:'Connecte-toi avec ton compte Discord pour jouer en ligne.',needAcct:"Crée d'abord ton compte pour jouer en ligne.",
@@ -372,18 +372,18 @@ const TX={
     over:'Partie terminée',won:'Victoire !',lost:'Défaite',byCap:'roi capturé',byForfeit:'abandon',byTimeout:'adversaire absent',aborted:'Partie annulée.',eloChange:d=>`Elo ${d>=0?'+':''}${d}`,
     again:'Rejouer',view:'Voir le plateau',findAgain:'Nouvelle partie en ligne',claimHint:"Ton adversaire n'a pas joué depuis 3 minutes.",wins:'gagnent',editAcct:'Modifier le compte',
     localWin:p=>`${p} gagnent !`,score:(a,b,x,y)=>`Rois capturés : ${a} ${x} – ${b} ${y}.`,
-    log:{shuffle:'Mélange : 3 personnages retirés, 3 pour chaque joueur.',king:v=>`${PN(v.p)} ${V(v.p,'posez','pose','posent')} ${v.x?'un roi de secours':'le roi'} en ${v.sq}.`,pass:v=>`${PN(v.p)} ${V(v.p,'ne pouvez','ne peut','ne peuvent')} rien jouer : tour passé.`,dep:v=>`${PN(v.p)} ${V(v.p,'déployez','déploie','déploient')} ${low(v.t)} en ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'jouez','joue','jouent')} ${low(v.t)}.`,combo:v=>`Combo : ${low(v.t)} joue aussi.`,gb:v=>`Bonus du golem : ${low(v.t)} joue aussi.`,ap:v=>`Case allié : ${low(v.t)} joue tout de suite.`,km:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,mv:v=>`${cap1(low(v.t))} avance en ${v.sq}.`,dg:v=>`Le poisson nage en diagonale vers ${v.sq}.`,hy:v=>`La hyène bondit en ${v.sq}.`,tp:v=>`Le villageois se téléporte en ${v.sq}.`,bf:v=>`Le bouffon déplace son roi en ${v.sq}.`,gol:v=>`Le golem pétrifie ${low(v.t)} adverse.`,ban:v=>`L'ange bannit la case ${v.sq}.`,nu:v=>`L'infirmière déplace ${low(v.t)} en ${v.sq}.`,wi:v=>`La sorcière envoie ${low(v.t)} adverse en ${v.sq}.`,sw:v=>`Le doudou échange sa place avec ${low(v.t)}, qui joue.`,cap:v=>`${PN(v.p)} ${V(v.p,'capturez','capture','capturent')} le roi ${v.p?'blanc':'noir'} !`,win:v=>`${PN(v.p)} ${V(v.p,'gagnez','gagne','gagnent')} la partie.`}},
+    log:{shuffle:'Mélange : 3 personnages retirés, 3 pour chaque joueur.',king:v=>`${PN(v.p)} ${V(v.p,'posez','pose','posent')} ${v.x?'un roi de secours':'le roi'} en ${v.sq}.`,pass:v=>`${PN(v.p)} ${V(v.p,'ne pouvez','ne peut','ne peuvent')} rien jouer : tour passé.`,dep:v=>`${PN(v.p)} ${V(v.p,'déployez','déploie','déploient')} ${low(v.t)} en ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'jouez','joue','jouent')} ${low(v.t)}.`,combo:v=>`Combo : ${low(v.t)} joue aussi.`,gb:v=>`Bonus du golem : ${low(v.t)} joue aussi.`,ap:v=>`Case allié : ${low(v.t)} joue tout de suite.`,km:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,kf:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,mv:v=>`${cap1(low(v.t))} avance en ${v.sq}.`,dg:v=>`Le poisson nage en diagonale vers ${v.sq}.`,hy:v=>`La hyène bondit en ${v.sq}.`,tp:v=>`Le villageois se téléporte en ${v.sq}.`,bf:v=>`Le bouffon déplace son roi en ${v.sq}.`,gol:v=>`Le golem pétrifie ${low(v.t)} adverse.`,ban:v=>`L'ange bannit la case ${v.sq}.`,nu:v=>`L'infirmière déplace ${low(v.t)} en ${v.sq}.`,wi:v=>`La sorcière envoie ${low(v.t)} adverse en ${v.sq}.`,sw:v=>`Le doudou échange sa place avec ${low(v.t)}, qui joue.`,cap:v=>`${PN(v.p)} ${V(v.p,'capturez','capture','capturent')} le roi ${v.p?'blanc':'noir'} !`,win:v=>`${PN(v.p)} ${V(v.p,'gagnez','gagne','gagnent')} la partie.`}},
   en:{white:'White',black:'Black',you:'You',ai:'AI',yourTurn:'your turn',caps:'king captured',thinking:'thinking…',playing:'playing…',waiting:'waiting',victory:'Victory!',
     placeKing:'place your king in your two closest rows (highlighted squares).',spareKing:'your king was captured. Place a spare king on any empty square.',
     deployPick:'pick a character from your hand, place it next to your king, then play it.',deployPut:t=>`place ${low(t)} next to your king, then play it.`,
     select:'pick a character to play.',stuck:'no character can move. Pass your turn.',combo:t=>`<b>Combo!</b> Your piece ended next to exactly one ally: you may play ${low(t)}.`,
-    acell:'<b>Ally square!</b> Click another ally to play it right away.',kcell:'<b>King square!</b> Your king must move one square: pick where.',gbonus:'<b>Golem bonus!</b> An ally touches the petrified enemy: click it to play it too, or skip.',
+    acell:'<b>Ally square!</b> Click another ally to play it right away.',kcell:'<b>King square!</b> Your king must move one square: pick where.',kfree:' You control a king square: you may also move your king one square (highlighted squares).',kend:'<b>King square:</b> you may still move your king one square, or end your turn.',gbonus:'<b>Golem bonus!</b> An ally touches the petrified enemy: click it to play it too, or skip.',
     move:t=>`move ${low(t)} one square (up, down, left, right).`,
     hint:{poisson:'pick a diagonal square.',golem:'click the enemy character to petrify.',ange:'click the square to ban for the enemy.',villageois:'pick the landing square.',hyene:'pick the square 2 steps away.',bouffon:'pick where your king goes.',doudou:'click the ally to swap with.',infirmiere:['click the lone ally (or the nurse) to move.','pick where the piece goes.'],sorciere:['click the enemy 2 squares away.','pick where to send the enemy.']},
     aiTurn:'The AI is playing…',aiThink:'The AI is thinking…',oppTurn:n=>`${n} is playing…`,winYou:'<b>You win the game!</b>',winAI:'<b>The AI wins the game.</b>',winP:n=>`<b>${n}</b> wins the game!`,winOpp:n=>`<b>${n}</b> wins the game.`,
     baseMove:'Basic move',oblig:' (mandatory)',end:'Done',playX:t=>`Play ${low(t)}`,endTurn:'End turn',noAlly:'No ally',nobody:'Play nobody',pass:'Pass turn',
     undo:'Undo',newGame:'New game',forfeit:'Resign',claim:'Claim victory',home:'Home',
-    kingInfo:'Never moves, except with the Jester or a king square. An enemy piece landing on it captures it.',petrified:'Petrified this turn.',
+    kingInfo:'Only moves with the Jester or a controlled king square. An enemy piece landing on it captures it.',petrified:'Petrified this turn.',
     rank:'#',player:'Player',elo:'Elo',wl:'W / L',noRank:'Nobody has played online yet. Sign in with Discord and start the first game!',noDb:'The site is not connected to its database yet (config.js).',
     mmTxt:n=>n>1?`${n} players searching…`:"You're the only player searching right now. Share the site link with a friend!",
     needDb:'Sign in with your Discord account to play online.',needAcct:'Create your account first to play online.',
@@ -392,7 +392,7 @@ const TX={
     over:'Game over',won:'Victory!',lost:'Defeat',byCap:'king captured',byForfeit:'resignation',byTimeout:'opponent away',aborted:'Game cancelled.',eloChange:d=>`Elo ${d>=0?'+':''}${d}`,
     again:'Play again',view:'See the board',findAgain:'New online game',claimHint:"Your opponent hasn't moved for 3 minutes.",wins:'wins',editAcct:'Edit account',
     localWin:p=>`${p} wins!`,score:(a,b,x,y)=>`Kings captured: ${a} ${x} – ${b} ${y}.`,
-    log:{shuffle:'Shuffle: 3 characters removed, 3 for each player.',king:v=>`${PN(v.p)} ${V(v.p,'place','places')} ${v.x?'a spare king':'the king'} on ${v.sq}.`,pass:v=>`${PN(v.p)} can't move: turn passed.`,dep:v=>`${PN(v.p)} ${V(v.p,'deploy','deploys')} ${low(v.t)} on ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'play','plays')} ${low(v.t)}.`,combo:v=>`Combo: ${low(v.t)} plays too.`,gb:v=>`Golem bonus: ${low(v.t)} plays too.`,ap:v=>`Ally square: ${low(v.t)} plays right away.`,km:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,mv:v=>`${cap1(low(v.t))} moves to ${v.sq}.`,dg:v=>`The fish swims diagonally to ${v.sq}.`,hy:v=>`The hyena leaps to ${v.sq}.`,tp:v=>`The villager teleports to ${v.sq}.`,bf:v=>`The jester moves its king to ${v.sq}.`,gol:v=>`The golem petrifies the enemy ${low(v.t).replace(/^the /,'')}.`,ban:v=>`The angel bans ${v.sq}.`,nu:v=>`The nurse moves ${low(v.t)} to ${v.sq}.`,wi:v=>`The witch sends the enemy ${low(v.t).replace(/^the /,'')} to ${v.sq}.`,sw:v=>`The teddy swaps places with ${low(v.t)}, which plays.`,cap:v=>`${PN(v.p)} ${V(v.p,'capture','captures')} the ${v.p?'white':'black'} king!`,win:v=>`${PN(v.p)} ${V(v.p,'win','wins')} the game.`}}
+    log:{shuffle:'Shuffle: 3 characters removed, 3 for each player.',king:v=>`${PN(v.p)} ${V(v.p,'place','places')} ${v.x?'a spare king':'the king'} on ${v.sq}.`,pass:v=>`${PN(v.p)} can't move: turn passed.`,dep:v=>`${PN(v.p)} ${V(v.p,'deploy','deploys')} ${low(v.t)} on ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'play','plays')} ${low(v.t)}.`,combo:v=>`Combo: ${low(v.t)} plays too.`,gb:v=>`Golem bonus: ${low(v.t)} plays too.`,ap:v=>`Ally square: ${low(v.t)} plays right away.`,km:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,kf:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,mv:v=>`${cap1(low(v.t))} moves to ${v.sq}.`,dg:v=>`The fish swims diagonally to ${v.sq}.`,hy:v=>`The hyena leaps to ${v.sq}.`,tp:v=>`The villager teleports to ${v.sq}.`,bf:v=>`The jester moves its king to ${v.sq}.`,gol:v=>`The golem petrifies the enemy ${low(v.t).replace(/^the /,'')}.`,ban:v=>`The angel bans ${v.sq}.`,nu:v=>`The nurse moves ${low(v.t)} to ${v.sq}.`,wi:v=>`The witch sends the enemy ${low(v.t).replace(/^the /,'')} to ${v.sq}.`,sw:v=>`The teddy swaps places with ${low(v.t)}, which plays.`,cap:v=>`${PN(v.p)} ${V(v.p,'capture','captures')} the ${v.p?'white':'black'} king!`,win:v=>`${PN(v.p)} ${V(v.p,'win','wins')} the game.`}}
 };
 const T=()=>TX[LANG];
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
@@ -453,7 +453,7 @@ function targets(){
   const L=legal(G,'full'),st=G.step;
   if(G.pend.length){for(const a of L)out.push({r:a.r,c:a.c,a,cls:'t-place'});return out}
   if(st.k==='deploy'){if(ui.pick)for(const a of L)if(a.t===ui.pick)out.push({r:a.r,c:a.c,a,cls:'t-place'});return out}
-  if(st.k==='select'){for(const a of L)if(a.a==='sel'){const q=byId(G,a.id);out.push({r:q.r,c:q.c,a,cls:'t-sel'})}return out}
+  if(st.k==='select'||st.k==='kend'){for(const a of L){if(a.a==='sel'){const q=byId(G,a.id);out.push({r:q.r,c:q.c,a,cls:'t-sel'})}else if(a.a==='kf'){const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:q?'t-cap':'t-go'})}}return out}
   if(st.k==='combo'){const q=byId(G,st.id);out.push({r:q.r,c:q.c,a:{a:'combo'},cls:'t-sel'});return out}
   if(st.k==='gbonus'||st.k==='acell'){for(const id of st.ids){const q=byId(G,id);out.push({r:q.r,c:q.c,a:{a:st.k==='gbonus'?'gb':'ap',id},cls:'t-sel'})}return out}
   if(st.k==='kcell'){for(const a of L){const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:q?'t-cap':'t-go'})}return out}
@@ -539,6 +539,7 @@ function renderPanel(){
     }else if(st.k==='acell')b+=`<button type="button" class="b" data-x="apskip">${tx.nobody}</button>`;
     else if(st.k==='gbonus')b+=`<button type="button" class="b" data-x="gskip">${tx.noAlly}</button>`;
     else if(st.k==='combo')b+=`<button type="button" class="b gold" data-x="combo">${ESC(tx.playX(byId(G,st.id).t))}</button><button type="button" class="b" data-x="skip">${tx.endTurn}</button>`;
+    else if(st.k==='kend')b+=`<button type="button" class="b gold" data-x="kskip">${tx.endTurn}</button>`;
     else if(st.k==='select'&&legal(G,'full')[0].a==='pass')b+=`<button type="button" class="b gold" data-x="pass">${tx.pass}</button>`;
   }
   $('btns').innerHTML=b;
@@ -580,7 +581,8 @@ function sayText(){
   const me=mode==='2p'?`<b>${PN(p)}</b> : `:'';
   if(G.pend.length)return me+(G.kp[p]?tx.spareKing:tx.placeKing);
   if(st.k==='deploy')return me+(ui.pick?tx.deployPut(ui.pick):tx.deployPick);
-  if(st.k==='select')return me+(legal(G,'full')[0].a==='pass'?tx.stuck:tx.select);
+  if(st.k==='select')return me+(legal(G,'full')[0].a==='pass'?tx.stuck:tx.select)+(legal(G,'full').some(a=>a.a==='kf')?tx.kfree:'');
+  if(st.k==='kend')return me+tx.kend;
   if(st.k==='combo')return me+tx.combo(byId(G,st.id).t);
   if(st.k==='acell')return me+tx.acell;
   if(st.k==='kcell')return me+tx.kcell;

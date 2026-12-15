@@ -28,7 +28,7 @@ const nbrs=(s,r,c)=>D4.map(d=>at(s,r+d[0],c+d[1])).filter(Boolean);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newGame(){
   const d=shuffle(Object.keys(CH));
-  return {pc:[],hand:[d.slice(3,6),d.slice(6,9)],out:d.slice(0,3),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
+  return {pc:[],hand:[d.slice(3,6),d.slice(6,9)],out:d.slice(0,3),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,kmv:0,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
 }
 function clone(s){return {...s,pc:s.pc.map(q=>({...q})),hand:s.hand.map(h=>h.slice()),cap:s.cap.slice(),kp:s.kp.slice(),pend:s.pend.slice(),ban:s.ban.map(b=>b.slice()),blk:s.blk.map(b=>b.slice()),played:s.played.slice(),stack:s.stack.map(x=>({...x})),tq:s.tq.slice(),step:{...s.step}}}
 // journal : entrées [clé, paramètres], traduites à l'affichage
@@ -95,8 +95,10 @@ function legal(s,m){
   if(st.k==='select'){
     for(const q of s.pc)if(q.o===p&&q.t!=='roi'&&!s.blk[p].includes(q.id)&&!s.played.includes(q.id)&&pieceActs(s,q,F0,'lite').length)L.push({a:'sel',id:q.id});
     if(!L.length)L.push({a:'pass'});
+    L.push(...kFree(s));
     return L;
   }
+  if(st.k==='kend')return[...kFree(s),{a:'kskip'}];
   if(st.k==='act')return pieceActs(s,byId(s,st.id),st,m);
   if(st.k==='combo')return[{a:'combo'},{a:'skip'}];
   if(st.k==='gbonus')return[...st.ids.map(id=>({a:'gb',id})),{a:'gskip'}];
@@ -113,7 +115,12 @@ function capture(s,p,K){
 function moveTo(s,P,r,c){const q=at(s,r,c);if(q&&q!==P)capture(s,P.o,q);P.r=r;P.c=c}
 function startAct(s,id){s.played.push(id);s.step={k:'act',id,mv:0,ab:0}}
 // cases stratégiques : déclenchées quand un personnage du joueur actif y arrive
-function land(s,Q){if(Q&&Q.o===s.turn&&Q.t!=='roi'&&SP[Q.r*N+Q.c])s.tq.push({k:SP[Q.r*N+Q.c],id:Q.id})}
+// seules les cases allié se déclenchent à l'arrivée ; les cases roi agissent par contrôle (voir kFree)
+function land(s,Q){if(Q&&Q.o===s.turn&&Q.t!=='roi'&&SP[Q.r*N+Q.c]==='A')s.tq.push({k:'A',id:Q.id})}
+// case roi contrôlée = un de ses personnages est dessus
+const ctrlK=(s,p)=>s.pc.some(q=>q.o===p&&q.t!=='roi'&&SP[q.r*N+q.c]==='K');
+// déplacement libre du roi : une fois par tour tant qu'on contrôle une case roi, hors action de personnage
+function kFree(s){return !s.kmv&&ctrlK(s,s.turn)?kSteps(s).map(a=>({a:'kf',r:a.r,c:a.c})):[]}
 function kSteps(s){const p=s.turn,K=king(s,p),L=[];if(K)for(const[dr,dc]of D4){const r=K.r+dr,c=K.c+dc;if(!inB(r,c)||s.ban[p].includes(r*N+c))continue;const q=at(s,r,c);if(!q||(q.o!==p&&q.t==='roi'))L.push({a:'km',r,c})}return L}
 function aIds(s,from){return s.pc.filter(q=>q.o===s.turn&&q.t!=='roi'&&q.id!==from&&!s.played.includes(q.id)&&!s.blk[s.turn].includes(q.id)&&pieceActs(s,q,F0,'lite').length).map(q=>q.id)}
 function nextTrig(s){
@@ -147,8 +154,10 @@ function comboCheck(s,P){
   }
   done(s);
 }
-function endTurn(s){
-  const p=s.turn;s.ban[p]=[];s.blk[p]=[];s.turn=1-p;s.played=[];s.combo=false;s.stack=[];s.tq=[];
+// fin de tour : si le roi peut encore bouger grâce à une case roi, on le propose d'abord
+function endTurn(s){if(kFree(s).length){s.step={k:'kend'};return}realEnd(s)}
+function realEnd(s){
+  const p=s.turn;s.ban[p]=[];s.blk[p]=[];s.turn=1-p;s.played=[];s.combo=false;s.stack=[];s.tq=[];s.kmv=0;
   s.step={k:s.hand[s.turn].length?'deploy':'select'};
 }
 function apply(s0,a){
@@ -165,6 +174,8 @@ function apply(s0,a){
     case 'apskip':resume(s);return s;
     case 'km':lg(s,'km',{p,sq:sq(a.r,a.c)});moveTo(s,king(s,p),a.r,a.c);resume(s);return s;
     case 'gskip':comboCheck(s,byId(s,s.step.id));return s;
+    case 'kf':{s.kmv=1;lg(s,'kf',{p,sq:sq(a.r,a.c)});moveTo(s,king(s,p),a.r,a.c);if(s.step.k==='kend'&&s.win<0)realEnd(s);return s}
+    case 'kskip':realEnd(s);return s;
     case 'end':finish(s);return s;
   }
   const st=s.step,P=byId(s,st.id);
@@ -184,7 +195,7 @@ function apply(s0,a){
 }
 
 // ---------- IA ----------
-function key(s){const st=s.step;return s.turn+st.k+(st.id||0)+'.'+(st.mv|0)+(st.ab|0)+'|'+s.pc.map(q=>q.id+':'+q.r+q.c).join(',')+'|'+s.ban.join(';')+'|'+s.blk.join(';')+'|'+s.played.join(',')+(s.combo?1:0)+s.cap+s.pend+s.hand.map(h=>h.join('')).join('/')+JSON.stringify(s.stack)}
+function key(s){const st=s.step;return s.turn+st.k+(st.id||0)+'.'+(st.mv|0)+(st.ab|0)+'|'+s.pc.map(q=>q.id+':'+q.r+q.c).join(',')+'|'+s.ban.join(';')+'|'+s.blk.join(';')+'|'+s.played.join(',')+(s.combo?1:0)+(s.kmv?1:0)+s.cap+s.pend+s.hand.map(h=>h.join('')).join('/')+JSON.stringify(s.stack)}
 function kingCell(s,o){
   const first=!s.kp[o];
   if(first){const r=o?0:N-1,c=3+Math.floor(Math.random()*3);return at(s,r,c)?legal(s,'ai')[0]:{r,c}}
