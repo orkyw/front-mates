@@ -11,7 +11,13 @@ const CH={
   bouffon:{n:'Le bouffon',k:'Fac/add',obl:0,rem:0,ab:'Déplacer le roi',d:'Peut en plus déplacer son roi de 1 case, vers une case adjacente à un allié.'},
   doudou:{n:'Le doudou',k:'Fac/rem',obl:0,rem:1,ab:'Échanger',d:'Au lieu de bouger, échange sa place avec un allié (hors roi), puis cet allié est joué tout de suite.'},
   infirmiere:{n:"L'infirmière",k:'Fac/add',obl:0,rem:0,ab:'Déplacer un allié isolé',d:"Après son mouvement de base, peut en plus déplacer de 1 case un allié, ou elle-même, qui n'est adjacent à personne (ni allié, ni ennemi)."},
-  sorciere:{n:'La sorcière',k:'Obl/add',obl:1,rem:0,ab:'Jeter un sort',d:'Doit, si possible, déplacer de 1 case un ennemi situé à exactement 2 cases en ligne droite. Peut aussi bouger.'}
+  sorciere:{n:'La sorcière',k:'Obl/add',obl:1,rem:0,ab:'Jeter un sort',d:'Doit, si possible, déplacer de 1 case un ennemi situé à exactement 2 cases en ligne droite. Peut aussi bouger.'},
+  conquerant:{n:'Le conquérant',k:'Obl/rem',obl:1,rem:1,ab:'Conquérir',d:"Au lieu de bouger, doit se déplacer sur n'importe quelle case vide du plateau."},
+  photographe:{n:'La photographe',k:'Fac/add',obl:0,rem:0,ab:'Flash',d:"Peut en plus étourdir un ennemi adjacent (il ne pourra pas être joué au prochain tour), puis se rendre sur une case libre adjacente à cet ennemi."},
+  zombie:{n:'Le zombie',k:'Fac/rem',obl:0,rem:1,ab:'Tombes',d:"Au lieu de bouger, laisse une tombe sur sa case, en creuse une autre sur une case libre non adjacente à un ennemi, puis disparaît. Au début de ton tour suivant, les deux tombes sont retirées et tu choisis sur laquelle il réapparaît. Les tombes sont infranchissables."},
+  druide:{n:'Le druide',k:'Fac/rem',obl:0,rem:1,ab:'Pas de côté',d:"Au lieu de bouger, fait se déplacer en diagonale un allié adjacent, puis cet allié est joué tout de suite."},
+  chevalier:{n:'Le chevalier',k:'Fac/rem',obl:0,rem:1,ab:'Protéger',d:"Au lieu de bouger, protège les 4 cases autour de lui. Si, à la fin du tour adverse, un ennemi est sur une case protégée, tu peux déplacer le roi adverse de 1 case, puis un de tes alliés de 1 case."},
+  barde:{n:'Le barde',k:'Obl/add',obl:1,rem:0,ab:'Rassembler',d:"Doit, si possible, faire venir à côté de lui un allié qui n'est pas adjacent mais n'en est qu'à 1 pas. Peut aussi bouger."}
 };
 let QUIET=false;
 // cartes : 9 lignes de haut (rangée 9) en bas (rangée 1), symétriques par rotation de 180°
@@ -24,11 +30,13 @@ const MAPS=[
   {id:'ramparts',rows:['.........','.........','##.#E#.##','......A..','.K..T..K.','..A......','##.#E#.##','.........','.........']}
 ].map(m=>{const t=m.rows.join('');return {...m,t,sp:Object.fromEntries([...t].map((x,i)=>[i,x]).filter(([,x])=>/[AKPTE]/.test(x)))}});
 // carte de la partie en cours : fixée à chaque entrée du moteur (use)
-let MP=MAPS[0];
-const use=s=>{MP=MAPS[s&&s.map|0]||MAPS[0]};
+let MP=MAPS[0],CUR=null;
+const use=s=>{MP=MAPS[s&&s.map|0]||MAPS[0];CUR=s};
+// tombes du zombie : infranchissables pour tout le monde
+const tomb=i=>!!(CUR&&CUR.zb&&CUR.zb.length&&CUR.zb.some(z=>z.cells.includes(i)));
 const onB=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
 const hole=(r,c)=>MP.t[r*N+c]==='#';
-const inB=(r,c)=>onB(r,c)&&!hole(r,c);
+const inB=(r,c)=>onB(r,c)&&!hole(r,c)&&!tomb(r*N+c);
 const sq=(r,c)=>'ABCDEFGHI'[c]+(N-r);
 const tile=(s,r,c)=>(MAPS[s&&s.map|0]||MAPS[0]).t[r*N+c];
 const at=(s,r,c)=>s.pc.find(q=>q.r===r&&q.c===c);
@@ -41,9 +49,10 @@ const nbrs=(s,r,c)=>D4.map(d=>at(s,r+d[0],c+d[1])).filter(Boolean);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newGame(m){
   const d=shuffle(Object.keys(CH));
-  return {map:m>=0&&m<MAPS.length?m:0,pc:[],hand:[d.slice(3,6),d.slice(6,9)],out:d.slice(0,3),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,kmv:0,tmv:0,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
+  // on retire tous les personnages sauf 6, puis 3 pour chaque joueur
+  return {map:m>=0&&m<MAPS.length?m:0,zb:[],prot:[[],[]],kb:-1,pc:[],hand:[d.slice(-6,-3),d.slice(-3)],out:d.slice(0,-6),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,kmv:0,tmv:0,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
 }
-function clone(s){return {...s,pc:s.pc.map(q=>({...q})),hand:s.hand.map(h=>h.slice()),cap:s.cap.slice(),kp:s.kp.slice(),pend:s.pend.slice(),ban:s.ban.map(b=>b.slice()),blk:s.blk.map(b=>b.slice()),played:s.played.slice(),stack:s.stack.map(x=>({...x})),tq:s.tq.slice(),step:{...s.step}}}
+function clone(s){return {...s,pc:s.pc.map(q=>({...q})),hand:s.hand.map(h=>h.slice()),cap:s.cap.slice(),kp:s.kp.slice(),pend:s.pend.slice(),ban:s.ban.map(b=>b.slice()),blk:s.blk.map(b=>b.slice()),played:s.played.slice(),stack:s.stack.map(x=>({...x})),tq:s.tq.slice(),step:{...s.step},zb:(s.zb||[]).map(z=>({...z,p:{...z.p},cells:z.cells.slice()})),prot:(s.prot||[[],[]]).map(x=>x.slice())}}
 // journal : entrées [clé, paramètres], traduites à l'affichage
 function lg(s,k,v){if(!QUIET)s.log=[[k,v||{}],...s.log].slice(0,40)}
 
@@ -82,6 +91,31 @@ function pieceActs(s,P,f,m){
         if(!((q.r===P.r&&Math.abs(q.c-P.c)===2)||(q.c===P.c&&Math.abs(q.r-P.r)===2)))continue;
         for(const[dr,dc]of D4){const r=q.r+dr,c=q.c+dc;if(inB(r,c)&&!at(s,r,c))ab.push({a:'wi',id:q.id,r,c})}
       }break;
+      case 'conquerant':{
+        const ek=king(s,o),mk=king(s,p);let L=[];
+        for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(ok(r,c)&&!at(s,r,c))L.push({r,c});
+        if(m==='ai'){const near=L.filter(x=>(ek&&man(x,ek)<=2)||(mk&&man(x,mk)===1));if(near.length)L=near}
+        if(m==='lite')L=L.slice(0,1);
+        for(const x of L)ab.push({a:'cq',r:x.r,c:x.c});break}
+      case 'photographe':for(const q of foes){
+        if(man(q,P)!==1)continue;
+        for(const[dr,dc]of D4){const r=q.r+dr,c=q.c+dc;if(ok(r,c)&&!at(s,r,c))ab.push({a:'ph',id:q.id,r,c})}
+      }break;
+      case 'zombie':{
+        const ek=king(s,o);let L=[];
+        for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(!ok(r,c)||at(s,r,c))continue;if(nbrs(s,r,c).some(q=>q.o===o))continue;L.push({r,c})}
+        if(m==='ai'&&ek){const near=L.filter(x=>man(x,ek)<=3);if(near.length)L=near}
+        if(m==='lite')L=L.slice(0,1);
+        for(const x of L)ab.push({a:'zt',r:x.r,c:x.c});break}
+      case 'druide':for(const q of mine){
+        if(man(q,P)!==1||s.blk[p].includes(q.id)||s.played.includes(q.id))continue;
+        for(const[dr,dc]of DG)if(enter(q.r+dr,q.c+dc))ab.push({a:'dr',id:q.id,r:q.r+dr,c:q.c+dc});
+      }break;
+      case 'chevalier':ab.push({a:'kv',r:P.r,c:P.c});break;
+      case 'barde':for(const q of mine){
+        if(man(q,P)===1)continue;
+        for(const[dr,dc]of D4){const r=q.r+dr,c=q.c+dc;if(ok(r,c)&&!at(s,r,c)&&man({r,c},P)===1)ab.push({a:'bd',id:q.id,r,c})}
+      }break;
     }
   }
   out.push(...ab);
@@ -115,6 +149,9 @@ function legal(s,m){
   }
   if(st.k==='kend')return[...freeActs(s,m),{a:'kskip'}];
   if(st.k==='elan')return[...elSteps(s,byId(s,st.id)),{a:'eskip'}];
+  if(st.k==='zomb'){const z=(s.zb||[]).find(z=>z.o===p);return z?z.cells.map(i=>({a:'zr',r:Math.floor(i/N),c:i%N})):[{a:'zr',r:-1,c:-1}]}
+  if(st.k==='kn1'){const K=king(s,1-p);if(K)for(const[dr,dc]of D4){const r=K.r+dr,c=K.c+dc;if(inB(r,c)&&!at(s,r,c))L.push({a:'kk',r,c})}L.push({a:'kn1skip'});return L}
+  if(st.k==='kn2'){for(const q of s.pc){if(q.o!==p||q.t==='roi')continue;for(const[dr,dc]of D4){const r=q.r+dr,c=q.c+dc;if(!inB(r,c)||s.ban[p].includes(r*N+c))continue;const x=at(s,r,c);if(!x||(x.o!==p&&x.t==='roi'))L.push({a:'ka',id:q.id,r,c})}}L.push({a:'kn2skip'});return L}
   if(st.k==='act')return pieceActs(s,byId(s,st.id),st,m);
   if(st.k==='combo')return[{a:'combo'},{a:'skip'}];
   if(st.k==='gbonus')return[...st.ids.map(id=>({a:'gb',id})),{a:'gskip'}];
@@ -136,7 +173,7 @@ function land(s,Q){
   if(!Q||Q.o!==s.turn||Q.t==='roi')return;
   const x=MP.sp[Q.r*N+Q.c];
   if(x==='A'||x==='E')s.tq.push({k:x,id:Q.id});
-  if(x==='P'){const r=N-1-Q.r,c=N-1-Q.c;if(!at(s,r,c)&&!s.ban[Q.o].includes(r*N+c)){lg(s,'pt',{t:Q.t,sq:sq(r,c)});Q.r=r;Q.c=c}}
+  if(x==='P'){const r=N-1-Q.r,c=N-1-Q.c;if(inB(r,c)&&!at(s,r,c)&&!s.ban[Q.o].includes(r*N+c)){lg(s,'pt',{t:Q.t,sq:sq(r,c)});Q.r=r;Q.c=c}}
 }
 // case contrôlée = un de ses personnages est dessus
 const ctrl=(s,p,x)=>s.pc.some(q=>q.o===p&&q.t!=='roi'&&MP.sp[q.r*N+q.c]===x);
@@ -202,12 +239,22 @@ function comboCheck(s,P){
 // fin de tour : si le roi peut encore bouger grâce à une case roi, on le propose d'abord
 function endTurn(s){if(freeActs(s,'lite').length){s.step={k:'kend'};return}realEnd(s)}
 function realEnd(s){
-  const p=s.turn;s.ban[p]=[];s.blk[p]=[];s.turn=1-p;s.played=[];s.combo=false;s.stack=[];s.tq=[];s.kmv=0;s.tmv=0;
-  s.step={k:s.hand[s.turn].length?'deploy':'select'};
+  const p=s.turn,k=1-p;s.ban[p]=[];s.blk[p]=[];s.turn=1-p;s.played=[];s.combo=false;s.stack=[];s.tq=[];s.kmv=0;s.tmv=0;
+  // chevalier : fin du tour adverse, un ennemi sur une case protégée donne le bonus à son propriétaire
+  if(!s.prot)s.prot=[[],[]];
+  if(s.prot[k].length){if(s.pc.some(q=>q.o===p&&s.prot[k].includes(q.r*N+q.c))){s.kb=k;lg(s,'kh',{p:k})}s.prot[k]=[]}
+  s.step=startStep(s);
+}
+// début de tour : bonus du chevalier, puis retour du zombie, puis le jeu normal
+function startStep(s){
+  const p=s.turn;
+  if(s.kb===p)return {k:'kn1'};
+  if((s.zb||[]).some(z=>z.o===p))return {k:'zomb'};
+  return {k:s.hand[p].length?'deploy':'select'};
 }
 function apply(s0,a){
   use(s0);
-  const s=clone(s0),p=s.turn,o=1-p;
+  const s=clone(s0),p=s.turn,o=1-p;CUR=s;
   switch(a.a){
     case 'king':{const w=s.pend.shift();s.pc.push({id:s.nid++,t:'roi',o:w,r:a.r,c:a.c});s.kp[w]++;lg(s,'king',{p:w,x:s.kp[w]>1,sq:sq(a.r,a.c)});return s}
     case 'pass':lg(s,'pass',{p});endTurn(s);return s;
@@ -228,6 +275,11 @@ function apply(s0,a){
     case 'el':{const P=byId(s,s.step.id);lg(s,'el',{t:P.t,sq:sq(a.r,a.c)});moveTo(s,P,a.r,a.c);land(s,P);resume(s);return s}
     case 'eskip':resume(s);return s;
     case 'kskip':realEnd(s);return s;
+    case 'zr':{const i=s.zb.findIndex(z=>z.o===p);if(i>=0){const z=s.zb[i];s.zb.splice(i,1);if(a.r>=0){s.pc.push({...z.p,r:a.r,c:a.c});lg(s,'zr',{sq:sq(a.r,a.c)})}}s.step=startStep(s);return s}
+    case 'kk':{const K=king(s,o);K.r=a.r;K.c=a.c;lg(s,'kk',{sq:sq(a.r,a.c)});s.step={k:'kn2'};return s}
+    case 'kn1skip':s.step={k:'kn2'};return s;
+    case 'ka':{const q=byId(s,a.id);lg(s,'ka',{t:q.t,sq:sq(a.r,a.c)});moveTo(s,q,a.r,a.c);s.kb=-1;if(s.win<0)s.step=startStep(s);return s}
+    case 'kn2skip':s.kb=-1;s.step=startStep(s);return s;
     case 'end':finish(s);return s;
   }
   const st=s.step,P=byId(s,st.id);
@@ -240,6 +292,12 @@ function apply(s0,a){
     case 'gol':s.blk[o].push(a.id);st.ab=1;st.tgt=a.id;lg(s,'gol',{t:byId(s,a.id).t});break;
     case 'ban':s.ban[o].push(a.r*N+a.c);st.ab=1;lg(s,'ban',{sq:sq(a.r,a.c)});break;
     case 'nu':case 'wi':{const q=byId(s,a.id);q.r=a.r;q.c=a.c;st.ab=1;land(s,q);lg(s,a.a,{t:q.t,sq:sq(a.r,a.c)});break}
+    case 'cq':lg(s,'cq',{sq:sq(a.r,a.c)});moveTo(s,P,a.r,a.c);land(s,P);st.ab=1;break;
+    case 'ph':{const q=byId(s,a.id);if(!s.blk[o].includes(q.id))s.blk[o].push(q.id);lg(s,'ph',{t:q.t,sq:sq(a.r,a.c)});moveTo(s,P,a.r,a.c);land(s,P);st.ab=1;break}
+    case 'zt':{const c0=P.r*N+P.c;s.zb.push({o:p,p:{...P},cells:[c0,a.r*N+a.c]});s.pc=s.pc.filter(q=>q!==P);lg(s,'zt',{a:sq(P.r,P.c),sq:sq(a.r,a.c)});st.ab=1;finish(s);return s}
+    case 'kv':s.prot[p]=D4.map(([dr,dc])=>[P.r+dr,P.c+dc]).filter(([r,c])=>inB(r,c)).map(([r,c])=>r*N+c);lg(s,'kv',{});st.ab=1;break;
+    case 'bd':{const q=byId(s,a.id);lg(s,'bd',{t:q.t,sq:sq(a.r,a.c)});moveTo(s,q,a.r,a.c);land(s,q);st.ab=1;break}
+    case 'dr':{const q=byId(s,a.id);lg(s,'dr',{t:q.t,sq:sq(a.r,a.c)});moveTo(s,q,a.r,a.c);land(s,q);s.played.push(q.id);s.step={k:'act',id:q.id,mv:0,ab:0};post(s);return s}
     case 'sw':{const q=byId(s,a.id);[P.r,q.r]=[q.r,P.r];[P.c,q.c]=[q.c,P.c];lg(s,'sw',{t:q.t});land(s,P);land(s,q);s.played.push(q.id);s.step={k:'act',id:q.id,mv:0,ab:0};post(s);return s}
   }
   post(s);
@@ -247,7 +305,7 @@ function apply(s0,a){
 }
 
 // ---------- IA ----------
-function key(s){const st=s.step;return s.turn+st.k+(st.id||0)+'.'+(st.mv|0)+(st.ab|0)+'|'+s.pc.map(q=>q.id+':'+q.r+q.c).join(',')+'|'+s.ban.join(';')+'|'+s.blk.join(';')+'|'+s.played.join(',')+(s.combo?1:0)+(s.kmv?1:0)+(s.tmv?1:0)+s.cap+s.pend+s.hand.map(h=>h.join('')).join('/')+JSON.stringify(s.stack)}
+function key(s){const st=s.step;return s.turn+st.k+(st.id||0)+'.'+(st.mv|0)+(st.ab|0)+'|'+s.pc.map(q=>q.id+':'+q.r+q.c).join(',')+'|'+s.ban.join(';')+'|'+s.blk.join(';')+'|'+s.played.join(',')+(s.combo?1:0)+(s.kmv?1:0)+(s.tmv?1:0)+'|'+JSON.stringify(s.zb||[])+(s.prot||[]).join(';')+s.kb+s.cap+s.pend+s.hand.map(h=>h.join('')).join('/')+JSON.stringify(s.stack)}
 function kingCell(s,o){
   use(s);
   const first=!s.kp[o];
