@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front Mates</title>
+<meta name="description" content="Front Mates : duel de stratégie sur un plateau 9x9. Joue en ligne avec ton compte Discord, grimpe au classement Elo, ou affronte l'IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#241b5c;--purple:#4b2f97;--sky:#3c8cf0;--gold:#f6b72b;--gold2:#ffd76a;--red:#e8424b;--ink:#1f1740;--cream:#fff8ea;--mut:#6a6185;--wood:#5b3720;--sqA:#efd5a0;--sqB:#dcb579}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+[data-lang=fr] [lang=en],[data-lang=en] [lang=fr]{display:none!important}
+h1,h2,h3,.logo{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.3px}
+a{color:inherit}
+button{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b{min-height:44px;padding:10px 18px;border-radius:14px;border:0;font-weight:900;font-size:16px;cursor:pointer;background:#ece7fb;color:var(--navy);box-shadow:inset 0 -4px 0 #0002;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.b.gold{background:linear-gradient(#ffd45c,#f5a91c);color:#3a2006}
+.b.dark{background:var(--navy);color:#fff}
+.b.discord{background:#5865f2;color:#fff}
+.b.red{background:var(--red);color:#fff}
+.b.on{background:var(--gold2);color:#3a2006}
+.b:disabled{opacity:.45;cursor:default}
+.b.big{min-height:56px;font-size:18px;padding:12px 24px;border-radius:18px}
+/* barre de navigation */
+nav{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px 16px;padding:8px max(3vw,12px);flex-wrap:wrap;box-shadow:0 4px 16px #0003}
+.logo{font-size:26px;color:var(--gold);text-decoration:none;line-height:1;text-shadow:0 2px 0 #7a4a00}
+nav .links{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav .links a{color:#e6e0ff;text-decoration:none;font-weight:800;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+nav .links a.on,nav .links a:hover{background:#ffffff1c;color:#fff}
+.lang{display:flex;background:#ffffff1a;border-radius:12px;padding:3px}
+.lang button{border:0;background:none;color:#cfc8f5;font-weight:900;min-height:38px;min-width:44px;border-radius:9px;cursor:pointer}
+.lang button.on{background:#fff;color:var(--navy)}
+.acct{display:flex;align-items:center;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:#ffffff14;border:0;color:#fff;border-radius:14px;padding:4px 12px 4px 4px;min-height:44px;cursor:pointer}
+.chip svg{width:36px;height:36px}
+@media(max-width:700px){nav{gap:6px 8px}.logo{font-size:21px;flex:1}nav .links{order:5;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto}nav .links a{flex:none}.chip b{display:none}}.chip b{font-weight:900}.chip small{color:var(--gold2);font-weight:900}
+/* vues */
+.view{display:none}.view.on{display:block}
+.band{padding:clamp(28px,5vw,64px) max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+/* accueil */
+.hero{background:radial-gradient(90% 120% at 75% 10%,#7fc0ff 0%,#3c8cf0 35%,#4b2f97 75%,#241b5c 100%);color:#fff;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .box{order:-1}.hero .box img{max-width:min(360px,80%);margin:0 auto}}
+.hero h1{font-size:clamp(38px,5.4vw,62px);line-height:1.02;margin:0 0 14px;text-shadow:0 3px 0 #1b1250}
+.hero p{font-size:18px;max-width:34em;margin:0 0 22px;color:#eef0ff}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta .b{flex:0 1 auto}
+.hero .box img{width:100%;display:block;filter:drop-shadow(0 30px 40px #120a3a99);transform:rotate(-2deg)}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.facts span{background:#ffffff1f;border-radius:999px;padding:6px 14px;font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;list-style:none;padding:0;margin:18px 0 0}
+.steps li{background:#fff;border-radius:20px;padding:18px;box-shadow:0 3px 0 #e6dcc4}
+.steps b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px;color:var(--purple)}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 8px;color:var(--navy)}
+.sub{color:var(--mut);margin:0;font-size:17px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:20px}
+.cast div{background:#fff;border-radius:20px;padding:14px;text-align:center;box-shadow:0 3px 0 #e6dcc4}
+.cast svg{width:96px;height:96px}
+.cast b{display:block;font-weight:900}
+.cast small{color:var(--purple);font-weight:900}
+.dark{background:var(--navy);color:#fff}
+.dark h2{color:var(--gold)}
+.dark .sub{color:#cfc8f5}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+footer{background:#170f3d;color:#bdb5e6;padding:28px max(4vw,16px);font-size:14px}
+footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+/* classement */
+.lb{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}
+.lb th{background:#ece7fb;color:var(--navy);text-align:left;padding:10px 12px;font-size:14px}
+.lb td{padding:8px 12px;border-top:1px solid #f0ebe0;vertical-align:middle}
+.lb td.n{font-weight:900;color:var(--purple);width:3em}
+.lb td.e{font-weight:900;font-size:18px}
+.lb .who{display:flex;align-items:center;gap:10px;font-weight:800}
+.lb .who svg{width:36px;height:36px;flex:none}
+.lb tr.me td{background:#fff4cf}
+.dark .lb{color:var(--ink)}
+.empty{background:#fff;border-radius:18px;padding:24px;text-align:center;color:var(--mut)}
+.dark .empty{background:#ffffff14;color:#cfc8f5}
+/* règles */
+.rules{max-width:820px}
+.rules h3{font-size:24px;color:var(--purple);margin:26px 0 6px}
+.rules table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden}
+.rules td,.rules th{padding:8px 12px;border-top:1px solid #eee5d3;text-align:left}
+.rules th{background:#ece7fb}
+.rules li{margin-bottom:4px}
+/* jeu */
+.game{background:radial-gradient(110% 70% at 25% 0%,#3d2a1e 0%,#1d1511 62%) no-repeat,#1d1511;color:#f6ead6;min-height:calc(100vh - 60px)}
+.game .in{max-width:1480px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:clamp(14px,2.4vw,30px);align-items:start;padding:14px max(3vw,12px) 30px}
+@media(max-width:860px){.game .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.game .in{padding-inline:6px}.frame{padding:6px!important;border-radius:14px!important}}
+.frame{width:100%;max-width:max(340px,calc(100svh - 110px));margin-inline:auto;background:linear-gradient(155deg,#9c6740,#5b3720);padding:clamp(8px,1.6vw,18px);border-radius:24px;box-shadow:0 22px 44px #000a,inset 0 2px 0 #c08a58,inset 0 -3px 0 #3b2212}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #3d2414,0 4px 14px #0006}
+.cell{position:relative;border:0;padding:0;margin:0;background:var(--sqA);background-image:radial-gradient(circle at 35% 28%,#ffffff2e,transparent 72%);cursor:pointer;aspect-ratio:1;display:block;width:100%;transition:background-color .2s}
+.cell.d{background-color:var(--sqB)}
+.cell:hover{background-color:#f6e2b6}.cell.d:hover{background-color:#e8c78f}
+.cell.home{background-color:#f3dc8f}.cell.home.d{background-color:#e6c674}
+.cell.sA{background-color:#a6cdf0}.cell.sA.d{background-color:#93bfe8}.cell.sK{background-color:#f6d36a}.cell.sK.d{background-color:#ecc452}
+.cell.ban{background-image:repeating-linear-gradient(45deg,#8d63d666 0 5px,transparent 5px 11px)}
+.cell .co{position:absolute;left:3px;top:0;font-size:10px;font-weight:800;color:#6b4a2a99;pointer-events:none}
+.cell svg{position:absolute;inset:5%;width:90%;height:90%;pointer-events:none}
+.cell svg.tk{transition:transform .18s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 2px 2px #0004)}
+.cell:hover svg.tk{transform:translateY(-3px) scale(1.04)}
+.cell::after,.cell::before{content:none;position:absolute;pointer-events:none}
+.cell::after{animation:fadein .18s ease-out}
+.cell.active::before{content:'';inset:3%;border-radius:50%;box-shadow:0 0 0 4px var(--gold),0 0 22px 4px var(--gold)}
+.cell.t-go::after{content:'';inset:37%;border-radius:50%;background:#3a2414b0;box-shadow:0 0 0 3px #fff8}
+.cell.t-place::after{content:'';inset:34%;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #fff9}
+.cell.t-cap::after{content:'';inset:3%;border-radius:50%;border:5px solid #ff5a3c;box-shadow:0 0 16px #ff5a3c;animation:pulse 1s ease-in-out infinite alternate}
+.cell.t-ban::after{content:'';inset:28%;border-radius:50%;border:3px dashed #8d63d6;background:#8d63d633}
+.cell.t-sel::after,.cell.t-pick::after{content:'';inset:2%;border-radius:50%;border:4px solid #fff;box-shadow:0 0 14px #fff8;animation:pulse 1s ease-in-out infinite alternate}
+.cell.t-pick::after{border-color:#7fe0ff}
+.cell.blk .lock{position:absolute;right:4%;bottom:4%;width:34%;height:34%;border-radius:50%;background:#7d766c;border:3px solid #2a1d16;display:grid;place-items:center;color:#fff;font:800 12px Nunito;pointer-events:none}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+@keyframes fadein{from{opacity:0;transform:scale(.6)}}
+.side{display:grid;gap:12px}
+.pl{background:#2a1f19;border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 2px #46342a;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.pl.on{box-shadow:inset 0 0 0 3px var(--gold),0 0 24px #e8ab3e33}
+.disc{width:30px;height:30px;border-radius:50%;display:block}
+.d0{background:#f6f0e2;box-shadow:inset 0 0 0 3px #bfb29a}.d1{background:#2b2523;box-shadow:inset 0 0 0 3px #6a5d54}
+.pl b{font:400 20px/1.1 'Lilita One',sans-serif}
+.pl small{display:block;color:#cdb99c;font-size:13px;font-weight:700}
+.caps{display:flex;gap:4px}.caps svg{width:26px;height:26px}.caps .off{opacity:.25}
+.hand{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.cd{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 4px;border-radius:12px;border:0;background:#3a2b22;color:#f6ead6;font:700 14px Nunito,sans-serif;cursor:pointer}
+.cd svg{width:36px;height:36px}
+.cd:disabled{cursor:default;opacity:.85}
+.cd.on{background:var(--gold);color:#2a1a0c}
+.say{background:#f6ead6;color:#2a1a0c;border-radius:16px;padding:14px 16px;font-weight:700;font-size:17px;line-height:1.4}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns:empty{display:none}
+.side .b{background:#4a372b;color:#f6ead6}.side .b.gold{background:linear-gradient(#ffd45c,#f5a91c);color:#3a2006}.side .b.on{background:#f6ead6;color:#2a1a0c}.side .b.red{background:#b8333b;color:#fff}
+.info{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;background:#2a1f19;border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 2px #46342a}
+.info:empty{display:none}
+.info svg{width:64px;height:64px}
+.info h3{margin:0;font-size:19px;line-height:1.1;color:#f6ead6}
+.info p{margin:2px 0 0;color:#cdb99c;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 8px;border-radius:8px;background:#46342a;color:#f6ead6;margin-left:6px;vertical-align:2px;font-family:Nunito,sans-serif}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.log{margin:0;padding:10px 14px 10px 32px;background:#17110d;border-radius:14px;max-height:190px;overflow:auto;color:#cdb99c;font-size:14px}
+.log li:first-child{color:#f6ead6;font-weight:700}
+/* boîtes de dialogue */
+dialog{border:0;border-radius:24px;padding:26px;background:#fff;color:var(--ink);max-width:min(460px,92vw);box-shadow:0 30px 60px #0008}
+dialog::backdrop{background:#120a3acc}
+dialog h2{margin:0 0 6px}
+dialog p{color:var(--mut);margin:0 0 16px}
+dialog .tools .b{flex:1 1 150px}
+label{display:block;font-weight:900;margin:12px 0 6px}
+input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid #d8d0ee;min-height:48px}
+.avs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.avs button{border:3px solid transparent;background:#f4f0ff;border-radius:14px;padding:4px;cursor:pointer;min-height:44px}
+.avs button.on{border-color:var(--gold);background:#fff4cf}
+.avs svg{width:100%;aspect-ratio:1;height:auto;display:block}
+.spin{width:64px;height:64px;margin:6px auto 14px;border-radius:50%;border:7px solid #ece7fb;border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note{font-size:14px;color:var(--mut);margin-top:12px}
+.banner{background:var(--gold2);color:#3a2006;font-weight:800;padding:10px max(3vw,12px);display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.on{display:flex}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;z-index:50;box-shadow:0 10px 30px #0006;display:none}
+.toast.on{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#home">FRONT MATES</a>
+  <div class="links">
+    <a href="#play" data-v="play"><span lang="fr">Jouer</span><span lang="en">Play</span></a>
+    <a href="#rank" data-v="rank"><span lang="fr">Classement</span><span lang="en">Leaderboard</span></a>
+    <a href="#rules" data-v="rules"><span lang="fr">Règles</span><span lang="en">Rules</span></a>
+  </div>
+  <div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div>
+  <div class="acct" id="acct"><button class="b discord" type="button" id="acct-btn"><span lang="fr">Connexion Discord</span><span lang="en">Sign in with Discord</span></button></div>
+</nav>
+<div class="banner" id="resume"><span lang="fr">Tu as une partie en ligne en cours.</span><span lang="en">You have an online game in progress.</span><button class="b dark" type="button" id="resume-btn"><span lang="fr">Reprendre</span><span lang="en">Resume</span></button></div>
+
+<!-- ACCUEIL -->
+<section class="view" id="v-home">
+  <div class="band hero"><div class="in">
+    <div>
+      <h1><span lang="fr">Élimine la famille royale !</span><span lang="en">Take down the royal family!</span></h1>
+      <p lang="fr">Un duel de stratégie sur un plateau 9 × 9. Recrute trois personnages aux pouvoirs uniques, protège ton roi et capture celui de ton adversaire.</p>
+      <p lang="en">A strategy duel on a 9 × 9 board. Recruit three characters with unique powers, protect your king and capture your opponent's.</p>
+      <div class="cta">
+        <button class="b gold big" type="button" data-go="online"><span lang="fr">Jouer en ligne</span><span lang="en">Play online</span></button>
+        <button class="b big" type="button" data-go="ai"><span lang="fr">Contre l'IA</span><span lang="en">Versus AI</span></button>
+        <button class="b big dark" type="button" data-go="2p"><span lang="fr">2 joueurs, même écran</span><span lang="en">2 players, one screen</span></button>
+      </div>
+      <div class="facts"><span lang="fr">2 joueurs</span><span lang="en">2 players</span><span lang="fr">15-30 min</span><span lang="en">15-30 min</span><span lang="fr">9 personnages</span><span lang="en">9 characters</span><span lang="fr">Classement Elo</span><span lang="en">Elo ranking</span></div>
+    </div>
+    <div class="box"><img src="box.webp" alt="Boîte du jeu Front Mates" width="978" height="867"></div>
+  </div></div>
+  <div class="band"><div class="in">
+    <h2><span lang="fr">Comment on joue</span><span lang="en">How to play</span></h2>
+    <ul class="steps">
+      <li><b lang="fr">1. Pose ton roi</b><b lang="en">1. Place your king</b><span lang="fr">Dans tes deux rangées de départ. Garde-le à l'abri : s'il tombe, la partie est perdue.</span><span lang="en">In your two home rows. Keep it safe: if it falls, you lose.</span></li>
+      <li><b lang="fr">2. Déploie ton équipe</b><b lang="en">2. Deploy your team</b><span lang="fr">Trois personnages tirés au hasard, posés à côté de ton roi puis joués aussitôt.</span><span lang="en">Three random characters, placed next to your king and played right away.</span></li>
+      <li><b lang="fr">3. Enchaîne les combos</b><b lang="en">3. Chain combos</b><span lang="fr">Finis à côté d'un seul allié pour le jouer aussi. Les cases stratégiques relancent l'action.</span><span lang="en">End next to exactly one ally to play it too. Strategic squares keep the action going.</span></li>
+      <li><b lang="fr">4. Capture le roi</b><b lang="en">4. Capture the king</b><span lang="fr">Arrive sur la case du roi adverse : une seule capture suffit pour gagner.</span><span lang="en">Land on the enemy king's square: a single capture wins.</span></li>
+    </ul>
+  </div></div>
+  <div class="band" style="background:#f3ecff"><div class="in">
+    <h2><span lang="fr">Les 9 personnages</span><span lang="en">The 9 characters</span></h2>
+    <p class="sub"><span lang="fr">Chaque partie en utilise 6, trois par joueur.</span><span lang="en">Each game uses 6 of them, three per player.</span></p>
+    <div class="cast" id="cast"></div>
+  </div></div>
+  <div class="band dark"><div class="in top">
+    <div>
+      <h2><span lang="fr">Les meilleurs stratèges</span><span lang="en">Top strategists</span></h2>
+      <p class="sub"><span lang="fr">Chaque partie en ligne fait monter ou descendre ton Elo. Tout le monde commence à 1000.</span><span lang="en">Every online game moves your Elo up or down. Everyone starts at 1000.</span></p>
+      <p style="margin-top:18px"><a class="b gold" href="#rank"><span lang="fr">Voir tout le classement</span><span lang="en">Full leaderboard</span></a></p>
+    </div>
+    <div id="top5"></div>
+  </div></div>
+</section>
+
+<!-- JEU -->
+<section class="view game" id="v-play">
+  <div class="in">
+    <div class="frame"><div class="board" id="board" aria-label="Plateau 9 x 9"></div></div>
+    <aside class="side">
+      <div id="players" style="display:grid;gap:10px"></div>
+      <div class="say" id="say" aria-live="polite"></div>
+      <div class="btns" id="btns"></div>
+      <div class="info" id="info"></div>
+      <div class="tools" id="tools"></div>
+      <ol class="log" id="log"></ol>
+    </aside>
+  </div>
+</section>
+
+<!-- CLASSEMENT -->
+<section class="view" id="v-rank">
+  <div class="band"><div class="in">
+    <h2><span lang="fr">Classement Elo</span><span lang="en">Elo leaderboard</span></h2>
+    <p class="sub" style="margin-bottom:18px"><span lang="fr">Mis à jour après chaque partie en ligne.</span><span lang="en">Updated after every online game.</span></p>
+    <div id="ranktable"></div>
+  </div></div>
+</section>
+
+<!-- RÈGLES -->
+<section class="view" id="v-rules">
+  <div class="band"><div class="in rules">
+    <div lang="fr">
+      <h2>Règles du jeu</h2>
+      <p class="sub">Capture le roi adverse pour gagner.</p>
+      <h3>Matériel et mise en place</h3>
+      <ul><li>Un plateau 9 × 9 avec 4 cases stratégiques, 9 personnages à deux faces (blanc / noir), 1 roi par camp.</li>
+      <li>On mélange les 9 personnages, on en retire 3 au hasard, chaque joueur en reçoit 3. Les Blancs commencent.</li></ul>
+      <h3>Déroulement</h3>
+      <ul><li><b>Tour 1 :</b> chaque joueur pose son roi dans ses deux rangées les plus proches (18 cases).</li>
+      <li><b>Tours 2 à 4 :</b> chaque joueur pose un personnage sur une case adjacente à son roi, puis le joue.</li>
+      <li><b>Ensuite :</b> à chaque tour, on choisit un personnage et on le joue. On ne peut pas passer son tour.</li></ul>
+      <h3>Jouer un personnage</h3>
+      <p>Mouvement de base : 1 case en haut, en bas, à gauche ou à droite. Chaque capacité appartient à une catégorie :</p>
+      <table><tr><th>Catégorie</th><th>Obligatoire ?</th><th>Avec le mouvement ?</th></tr><tr><td><b>Fac/add</b></td><td>Non</td><td>En plus</td></tr><tr><td><b>Fac/rem</b></td><td>Non</td><td>À la place</td></tr><tr><td><b>Obl/add</b></td><td>Oui, si possible</td><td>En plus</td></tr><tr><td><b>Obl/rem</b></td><td>Oui, si possible</td><td>À la place</td></tr></table>
+      <h3>Combo</h3>
+      <p>Si un personnage finit son jeu à côté d'un seul allié (le roi compte), on peut jouer cet allié. Une fois par tour.</p>
+      <h3>Capture du roi</h3>
+      <p>On capture le roi en arrivant sur sa case ; les autres pièces font barrage. <b>La première capture gagne la partie.</b></p>
+      <h3>Cases stratégiques</h3>
+      <ul><li><b>Case allié (bleue, C6 et G4) :</b> un de tes personnages y arrive, tu peux jouer tout de suite un autre allié.</li>
+      <li><b>Case roi (dorée, G6 et C4) :</b> un de tes personnages y arrive, ton roi doit bouger d'une case.</li></ul>
+      <h3>Les personnages</h3>
+      <ul id="rules-fr"></ul>
+    </div>
+    <div lang="en">
+      <h2>Game rules</h2>
+      <p class="sub">Capture the enemy king to win.</p>
+      <h3>Components and setup</h3>
+      <ul><li>A 9 × 9 board with 4 strategic squares, 9 two-sided characters (white / black), 1 king per side.</li>
+      <li>Shuffle the 9 characters, remove 3 at random, deal 3 to each player. White starts.</li></ul>
+      <h3>Turn order</h3>
+      <ul><li><b>Turn 1:</b> each player places their king in their two closest rows (18 squares).</li>
+      <li><b>Turns 2 to 4:</b> each player places a character next to their king, then plays it.</li>
+      <li><b>Then:</b> each turn, pick one character and play it. You cannot pass.</li></ul>
+      <h3>Playing a character</h3>
+      <p>Basic move: 1 square up, down, left or right. Each power belongs to a category:</p>
+      <table><tr><th>Category</th><th>Mandatory?</th><th>With the move?</th></tr><tr><td><b>Fac/add</b></td><td>No</td><td>On top</td></tr><tr><td><b>Fac/rem</b></td><td>No</td><td>Instead</td></tr><tr><td><b>Obl/add</b></td><td>Yes, if possible</td><td>On top</td></tr><tr><td><b>Obl/rem</b></td><td>Yes, if possible</td><td>Instead</td></tr></table>
+      <h3>Combo</h3>
+      <p>If a character ends next to exactly one ally (the king counts), you may play that ally too. Once per turn.</p>
+      <h3>Capturing the king</h3>
+      <p>Capture the king by landing on its square; other pieces block. <b>The first capture wins the game.</b></p>
+      <h3>Strategic squares</h3>
+      <ul><li><b>Ally square (blue, C6 and G4):</b> when one of your characters lands there, you may play another ally right away.</li>
+      <li><b>King square (gold, G6 and C4):</b> when one of your characters lands there, your king must move one square.</li></ul>
+      <h3>The characters</h3>
+      <ul id="rules-en"></ul>
+    </div>
+  </div></div>
+</section>
+
+<footer><div class="in"><span class="logo" style="font-size:20px">FRONT MATES</span><span lang="fr">Un jeu de stratégie plein d'action. Les parties en ligne se jouent avec ton compte Discord.</span><span lang="en">A strategy game full of action. Online games use your Discord account.</span></div></footer>
+
+<dialog id="dlg-acct">
+  <h2><span lang="fr">Ton compte</span><span lang="en">Your account</span></h2>
+  <p><span lang="fr">Ton pseudo vient de Discord : tu peux le changer et choisir ton personnage fétiche.</span><span lang="en">Your nickname comes from Discord: you can change it and pick a favourite character.</span></p>
+  <form id="acct-form">
+    <label for="acct-name"><span lang="fr">Pseudo</span><span lang="en">Nickname</span></label>
+    <input type="text" id="acct-name" maxlength="16" minlength="3" required autocomplete="nickname">
+    <label><span lang="fr">Avatar</span><span lang="en">Avatar</span></label>
+    <div class="avs" id="avs"></div>
+    <p class="note" id="acct-msg"></p>
+    <div class="tools"><button class="b gold" type="submit" id="acct-save"><span lang="fr">Valider</span><span lang="en">Save</span></button><button class="b" type="button" data-close><span lang="fr">Annuler</span><span lang="en">Cancel</span></button><button class="b red" type="button" id="acct-out"><span lang="fr">Déconnexion</span><span lang="en">Sign out</span></button></div>
+  </form>
+</dialog>
+<dialog id="dlg-mm">
+  <h2><span lang="fr">Recherche d'un adversaire</span><span lang="en">Finding an opponent</span></h2>
+  <div class="spin"></div>
+  <p style="text-align:center" id="mm-txt"></p>
+  <div class="tools"><button class="b" type="button" id="mm-cancel"><span lang="fr">Annuler</span><span lang="en">Cancel</span></button></div>
+</dialog>
+<dialog id="dlg-msg">
+  <h2 id="msg-t"></h2>
+  <p id="msg-p"></p>
+  <div class="tools" id="msg-b"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="tokens.js"></script>
+<script>
+{
+const F=window.FM,{N,D4,CH,SP,sq,at,byId,king,home,legal,apply,kingCell,decide}=F;
+const CIMG=window.CIMG||{};
+const $=id=>document.getElementById(id);
+const ESC=x=>String(x).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+const TYPES=Object.keys(CH);
+
+// ---------- Langues ----------
+let LANG='fr';
+try{LANG=localStorage.getItem('fm-lang')||((navigator.language||'').startsWith('en')?'en':'fr')}catch(e){}
+const CHT={
+  fr:Object.fromEntries(TYPES.map(t=>[t,{n:CH[t].n,ab:CH[t].ab,d:CH[t].d}])),
+  en:{
+    poisson:{n:'The Fish',ab:'Swim diagonally',d:'After its basic move, may also move 1 square diagonally.'},
+    golem:{n:'The Golem',ab:'Petrify',d:"May also pick an enemy character that can't be played next turn. If, when its action ends, one of its allies touches that enemy, that ally may be played too."},
+    ange:{n:'The Angel',ab:'Ban a square',d:"Must pick a square the enemy can't cross or stop on next turn, never a king's square. May also move."},
+    villageois:{n:'The Villager',ab:'Teleport',d:'On top of its basic move, may teleport to any square next to an ally.'},
+    hyene:{n:'The Hyena',ab:'Leap 2',d:'Either its basic 1-square move, or a leap of exactly 2 squares in a straight line (the middle square must be empty).'},
+    bouffon:{n:'The Jester',ab:'Move the king',d:'May also move its king 1 square, onto a square next to an ally.'},
+    doudou:{n:'The Teddy',ab:'Swap',d:'Instead of moving, swaps places with an ally (not the king), then that ally is played right away.'},
+    infirmiere:{n:'The Nurse',ab:'Move a lone ally',d:'After her basic move, may also move by 1 square an ally, or herself, that touches no other piece.'},
+    sorciere:{n:'The Witch',ab:'Cast a spell',d:'Must, if possible, move by 1 square an enemy exactly 2 squares away in a straight line. May also move.'}
+  }
+};
+const C=t=>CHT[LANG][t];
+const low=t=>LANG==='fr'?C(t).n.toLowerCase():C(t).n.replace(/^The/,'the');
+const TX={
+  fr:{white:'Blancs',black:'Noirs',you:'Vous',ai:"L'IA",yourTurn:'à toi de jouer',caps:'roi capturé',thinking:'réfléchit…',playing:'joue…',waiting:"attend son tour",victory:'Victoire !',
+    placeKing:'posez votre roi dans vos deux rangées les plus proches (cases en surbrillance).',spareKing:"votre roi a été capturé. Posez un roi de secours sur n'importe quelle case libre.",
+    deployPick:'choisissez un personnage de votre main, posez-le à côté de votre roi, puis jouez-le.',deployPut:t=>`posez ${low(t)} sur une case à côté de votre roi, puis jouez-le.`,
+    select:'choisissez un personnage à jouer.',stuck:'aucun personnage ne peut jouer. Passez le tour.',combo:t=>`<b>Combo !</b> Votre pièce finit à côté d'un seul allié : vous pouvez jouer ${low(t)}.`,
+    acell:'<b>Case allié !</b> Cliquez un autre allié pour le jouer tout de suite.',kcell:"<b>Case roi !</b> Votre roi doit bouger d'une case : choisissez où.",gbonus:"<b>Bonus du golem !</b> Un allié touche l'ennemi pétrifié : cliquez-le pour le jouer aussi, ou passez.",
+    move:t=>`déplacez ${low(t)} d'une case (haut, bas, gauche, droite).`,
+    hint:{poisson:'choisissez une case en diagonale.',golem:'cliquez le personnage ennemi à pétrifier.',ange:"cliquez la case à interdire à l'ennemi.",villageois:"choisissez la case d'arrivée.",hyene:'choisissez la case, 2 cases plus loin.',bouffon:'choisissez où va votre roi.',doudou:"cliquez l'allié avec qui échanger.",infirmiere:["cliquez l'allié isolé (ou l'infirmière) à déplacer.",'choisissez où va la pièce.'],sorciere:["cliquez l'ennemi à 2 cases.","choisissez où envoyer l'ennemi."]},
+    aiTurn:"L'IA joue…",aiThink:"L'IA réfléchit…",oppTurn:n=>`${n} joue…`,winYou:'<b>Vous gagnez la partie !</b>',winAI:"<b>L'IA gagne la partie.</b>",winP:n=>`<b>${n}</b> gagnent la partie !`,winOpp:n=>`<b>${n}</b> gagne la partie.`,
+    baseMove:'Mouvement de base',oblig:' (obligatoire)',end:'Terminer',playX:t=>`Jouer ${low(t)}`,endTurn:'Finir le tour',noAlly:"Ne pas jouer d'allié",nobody:'Ne jouer personne',pass:'Passer le tour',
+    undo:'Annuler le coup',newGame:'Nouvelle partie',forfeit:'Abandonner',claim:'Réclamer la victoire',home:'Accueil',
+    kingInfo:'Ne bouge jamais, sauf avec le bouffon ou une case roi. Une pièce adverse qui arrive sur sa case le capture.',petrified:'Pétrifié ce tour-ci.',
+    rank:'#',player:'Joueur',elo:'Elo',wl:'V / D',noRank:"Personne n'a encore joué en ligne. Connecte-toi avec Discord et lance la première partie !",noDb:"Le site n'est pas encore relié à sa base de données (config.js).",
+    mmTxt:n=>n>1?`${n} joueurs en recherche…`:"Tu es le seul joueur en recherche pour l'instant. Partage le lien du site à un ami !",
+    needDb:'Connecte-toi avec ton compte Discord pour jouer en ligne.',needAcct:"Crée d'abord ton compte pour jouer en ligne.",
+    nameErr:'Le pseudo doit faire entre 3 et 16 caractères.',saved:'Compte créé. Bonne partie !',updated:'Compte mis à jour.',err:"Échec de l'enregistrement. Réessaie dans un instant.",
+    forfeitQ:'Abandonner cette partie ?',forfeitP:'Ton adversaire gagnera et ton Elo baissera.',yes:'Abandonner',no:'Continuer',
+    over:'Partie terminée',won:'Victoire !',lost:'Défaite',byCap:'roi capturé',byForfeit:'abandon',byTimeout:'adversaire absent',aborted:'Partie annulée.',eloChange:d=>`Elo ${d>=0?'+':''}${d}`,
+    again:'Rejouer',view:'Voir le plateau',findAgain:'Nouvelle partie en ligne',claimHint:"Ton adversaire n'a pas joué depuis 3 minutes.",wins:'gagnent',editAcct:'Modifier le compte',
+    localWin:p=>`${p} gagnent !`,score:(a,b,x,y)=>`Rois capturés : ${a} ${x} – ${b} ${y}.`,
+    log:{shuffle:'Mélange : 3 personnages retirés, 3 pour chaque joueur.',king:v=>`${PN(v.p)} ${V(v.p,'posez','pose','posent')} ${v.x?'un roi de secours':'le roi'} en ${v.sq}.`,pass:v=>`${PN(v.p)} ${V(v.p,'ne pouvez','ne peut','ne peuvent')} rien jouer : tour passé.`,dep:v=>`${PN(v.p)} ${V(v.p,'déployez','déploie','déploient')} ${low(v.t)} en ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'jouez','joue','jouent')} ${low(v.t)}.`,combo:v=>`Combo : ${low(v.t)} joue aussi.`,gb:v=>`Bonus du golem : ${low(v.t)} joue aussi.`,ap:v=>`Case allié : ${low(v.t)} joue tout de suite.`,km:v=>`Case roi : le roi ${v.p?'noir':'blanc'} va en ${v.sq}.`,mv:v=>`${cap1(low(v.t))} avance en ${v.sq}.`,dg:v=>`Le poisson nage en diagonale vers ${v.sq}.`,hy:v=>`La hyène bondit en ${v.sq}.`,tp:v=>`Le villageois se téléporte en ${v.sq}.`,bf:v=>`Le bouffon déplace son roi en ${v.sq}.`,gol:v=>`Le golem pétrifie ${low(v.t)} adverse.`,ban:v=>`L'ange bannit la case ${v.sq}.`,nu:v=>`L'infirmière déplace ${low(v.t)} en ${v.sq}.`,wi:v=>`La sorcière envoie ${low(v.t)} adverse en ${v.sq}.`,sw:v=>`Le doudou échange sa place avec ${low(v.t)}, qui joue.`,cap:v=>`${PN(v.p)} ${V(v.p,'capturez','capture','capturent')} le roi ${v.p?'blanc':'noir'} !`,win:v=>`${PN(v.p)} ${V(v.p,'gagnez','gagne','gagnent')} la partie.`}},
+  en:{white:'White',black:'Black',you:'You',ai:'AI',yourTurn:'your turn',caps:'king captured',thinking:'thinking…',playing:'playing…',waiting:'waiting',victory:'Victory!',
+    placeKing:'place your king in your two closest rows (highlighted squares).',spareKing:'your king was captured. Place a spare king on any empty square.',
+    deployPick:'pick a character from your hand, place it next to your king, then play it.',deployPut:t=>`place ${low(t)} next to your king, then play it.`,
+    select:'pick a character to play.',stuck:'no character can move. Pass your turn.',combo:t=>`<b>Combo!</b> Your piece ended next to exactly one ally: you may play ${low(t)}.`,
+    acell:'<b>Ally square!</b> Click another ally to play it right away.',kcell:'<b>King square!</b> Your king must move one square: pick where.',gbonus:'<b>Golem bonus!</b> An ally touches the petrified enemy: click it to play it too, or skip.',
+    move:t=>`move ${low(t)} one square (up, down, left, right).`,
+    hint:{poisson:'pick a diagonal square.',golem:'click the enemy character to petrify.',ange:'click the square to ban for the enemy.',villageois:'pick the landing square.',hyene:'pick the square 2 steps away.',bouffon:'pick where your king goes.',doudou:'click the ally to swap with.',infirmiere:['click the lone ally (or the nurse) to move.','pick where the piece goes.'],sorciere:['click the enemy 2 squares away.','pick where to send the enemy.']},
+    aiTurn:'The AI is playing…',aiThink:'The AI is thinking…',oppTurn:n=>`${n} is playing…`,winYou:'<b>You win the game!</b>',winAI:'<b>The AI wins the game.</b>',winP:n=>`<b>${n}</b> wins the game!`,winOpp:n=>`<b>${n}</b> wins the game.`,
+    baseMove:'Basic move',oblig:' (mandatory)',end:'Done',playX:t=>`Play ${low(t)}`,endTurn:'End turn',noAlly:'No ally',nobody:'Play nobody',pass:'Pass turn',
+    undo:'Undo',newGame:'New game',forfeit:'Resign',claim:'Claim victory',home:'Home',
+    kingInfo:'Never moves, except with the Jester or a king square. An enemy piece landing on it captures it.',petrified:'Petrified this turn.',
+    rank:'#',player:'Player',elo:'Elo',wl:'W / L',noRank:'Nobody has played online yet. Sign in with Discord and start the first game!',noDb:'The site is not connected to its database yet (config.js).',
+    mmTxt:n=>n>1?`${n} players searching…`:"You're the only player searching right now. Share the site link with a friend!",
+    needDb:'Sign in with your Discord account to play online.',needAcct:'Create your account first to play online.',
+    nameErr:'Nickname must be 3 to 16 characters.',saved:'Account created. Have fun!',updated:'Account updated.',err:'Could not save. Try again in a moment.',
+    forfeitQ:'Resign this game?',forfeitP:'Your opponent wins and your Elo goes down.',yes:'Resign',no:'Keep playing',
+    over:'Game over',won:'Victory!',lost:'Defeat',byCap:'king captured',byForfeit:'resignation',byTimeout:'opponent away',aborted:'Game cancelled.',eloChange:d=>`Elo ${d>=0?'+':''}${d}`,
+    again:'Play again',view:'See the board',findAgain:'New online game',claimHint:"Your opponent hasn't moved for 3 minutes.",wins:'wins',editAcct:'Edit account',
+    localWin:p=>`${p} wins!`,score:(a,b,x,y)=>`Kings captured: ${a} ${x} – ${b} ${y}.`,
+    log:{shuffle:'Shuffle: 3 characters removed, 3 for each player.',king:v=>`${PN(v.p)} ${V(v.p,'place','places')} ${v.x?'a spare king':'the king'} on ${v.sq}.`,pass:v=>`${PN(v.p)} can't move: turn passed.`,dep:v=>`${PN(v.p)} ${V(v.p,'deploy','deploys')} ${low(v.t)} on ${v.sq}.`,sel:v=>`${PN(v.p)} ${V(v.p,'play','plays')} ${low(v.t)}.`,combo:v=>`Combo: ${low(v.t)} plays too.`,gb:v=>`Golem bonus: ${low(v.t)} plays too.`,ap:v=>`Ally square: ${low(v.t)} plays right away.`,km:v=>`King square: the ${v.p?'black':'white'} king moves to ${v.sq}.`,mv:v=>`${cap1(low(v.t))} moves to ${v.sq}.`,dg:v=>`The fish swims diagonally to ${v.sq}.`,hy:v=>`The hyena leaps to ${v.sq}.`,tp:v=>`The villager teleports to ${v.sq}.`,bf:v=>`The jester moves its king to ${v.sq}.`,gol:v=>`The golem petrifies the enemy ${low(v.t).replace(/^the /,'')}.`,ban:v=>`The angel bans ${v.sq}.`,nu:v=>`The nurse moves ${low(v.t)} to ${v.sq}.`,wi:v=>`The witch sends the enemy ${low(v.t).replace(/^the /,'')} to ${v.sq}.`,sw:v=>`The teddy swaps places with ${low(v.t)}, which plays.`,cap:v=>`${PN(v.p)} ${V(v.p,'capture','captures')} the ${v.p?'white':'black'} king!`,win:v=>`${PN(v.p)} ${V(v.p,'win','wins')} the game.`}}
+};
+const T=()=>TX[LANG];
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+// accord du verbe : vous / un seul joueur (IA, pseudo) / une équipe (Blancs, Noirs)
+function V(p,...f){const you=PN(p)===T().you,one=mode!=='2p';if(LANG==='en')return you?f[0]:f[1];return you?f[0]:one?f[1]:f[2]}
+function PN(p){
+  if(mode==='online'&&ON)return p===ON.me?T().you:ON.names[p];
+  if(mode==='ai')return p===0?T().you:T().ai;
+  return p?T().black:T().white;
+}
+function logLine(e){if(typeof e==='string')return e;const f=T().log[e[0]];return typeof f==='function'?f(e[1]):(f||'')}
+
+// ---------- Dessins ----------
+const K='#2a1d16',S=`stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const CROWN=`<path d="M22 66L18 32L36 47L50 24L64 47L82 32L78 66Z" fill="#f2b632" ${S}/><rect x="22" y="64" width="56" height="12" rx="3" fill="#d99a1e" ${S}/><circle cx="50" cy="54" r="5.5" fill="#d8344a" stroke="${K}" stroke-width="2.5"/>`;
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(CIMG).map(([k,v])=>`<symbol id="ci-${k}" viewBox="0 0 100 100"><image href="${v}" width="100" height="100"/></symbol>`).join('')}</defs></svg>`);
+const art=t=>t==='roi'?`<svg viewBox="0 0 100 100" aria-hidden="true">${CROWN}</svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ci-${t}" width="100" height="100"/></svg>`;
+const token=q=>q.t==='roi'?`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="56" rx="46" ry="44" fill="#0005"/><use href="#ci-roi${q.o}" x="3" y="3" width="94" height="94"/></svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="56" rx="46" ry="44" fill="#0005"/><circle cx="50" cy="50" r="45" fill="${q.o?'#1c1817':'#f6f2ea'}" stroke="${q.o?'#000':'#b3aa9c'}" stroke-width="3"/><circle cx="50" cy="50" r="38.5" fill="${q.o?'#161312':'#fff'}" stroke="${q.o?'#4d4540':'#d8d0c2'}" stroke-width="3"/><use href="#ci-${q.t}${q.o?'N':''}" x="12.5" y="12.5" width="75" height="75"/></svg>`;
+const avatar=a=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ci-${TYPES.includes(a)?a:'poisson'}" width="100" height="100"/></svg>`;
+const SPI={A:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#2d5f93" stroke-width="4"/><circle cx="39" cy="40" r="8" fill="#2d5f93"/><path d="M25 66Q25 52 39 52Q53 52 53 66Z" fill="#2d5f93"/><circle cx="61" cy="40" r="8" fill="#2d5f93"/><path d="M47 66Q47 52 61 52Q75 52 75 66Z" fill="#2d5f93"/></svg>`,K:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff6" stroke="#9a6a12" stroke-width="4"/><path d="M30 64L27 38L40 49L50 32L60 49L73 38L70 64Z" fill="#9a6a12"/></svg>`};
+
+// ---------- État ----------
+let G=null,mode='ai',hist=[],plan=[],aiT=null,thinking=false,hover=null,ON=null;
+const AI=1,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ui={pick:null,mode:'mv',sub:null,actKey:''};
+const who=()=>G.pend.length?G.pend[0]:G.turn;
+const human=()=>{
+  if(!G||G.win>=0)return false;
+  if(mode==='online')return !!ON&&!ON.res&&who()===ON.me;
+  if(mode==='ai')return who()!==AI;
+  return true;
+};
+
+function act(a){
+  if(mode!=='online'){hist.push(G);if(hist.length>300)hist.shift()}
+  commit(apply(G,a));
+  if(mode==='online')pushState(a);
+}
+function commit(s){G=s;ui.sub=null;fixUI();render();kick();if(G.win>=0&&mode!=='online')setTimeout(showLocalWin,500)}
+function kick(){if(mode!=='ai'||!G||G.win>=0||human()||aiT)return;aiT=setTimeout(aiStep,450)}
+function aiStep(){
+  aiT=null;if(mode!=='ai'||!G||G.win>=0||human())return;
+  if(G.pend.length){const c=kingCell(G,AI);plan=[];commit(apply(G,{a:'king',r:c.r,c:c.c}));return}
+  if(!plan.length){thinking=true;render();setTimeout(()=>{plan=decide(G);thinking=false;doPlan()},40);return}
+  doPlan();
+}
+function doPlan(){const a=plan.shift();if(!a||a.auto){plan=[];render();kick();return}commit(apply(G,a))}
+function fixUI(){
+  if(!G||G.step.k!=='act'){ui.actKey='';return}
+  const L=legal(G,'full'),hm=L.some(a=>a.a==='mv'),ha=L.some(a=>a.a!=='mv'&&a.a!=='end');
+  const k=G.step.id+'-'+G.played.length;
+  if(ui.actKey!==k){ui.actKey=k;ui.mode=(CH[byId(G,G.step.id).t].obl&&ha)||!hm?'ab':'mv'}
+  else if(ui.mode==='mv'&&!hm)ui.mode='ab';
+  else if(ui.mode==='ab'&&!ha)ui.mode='mv';
+}
+function targets(){
+  const out=[];if(!human())return out;
+  const L=legal(G,'full'),st=G.step;
+  if(G.pend.length){for(const a of L)out.push({r:a.r,c:a.c,a,cls:'t-place'});return out}
+  if(st.k==='deploy'){if(ui.pick)for(const a of L)if(a.t===ui.pick)out.push({r:a.r,c:a.c,a,cls:'t-place'});return out}
+  if(st.k==='select'){for(const a of L)if(a.a==='sel'){const q=byId(G,a.id);out.push({r:q.r,c:q.c,a,cls:'t-sel'})}return out}
+  if(st.k==='combo'){const q=byId(G,st.id);out.push({r:q.r,c:q.c,a:{a:'combo'},cls:'t-sel'});return out}
+  if(st.k==='gbonus'||st.k==='acell'){for(const id of st.ids){const q=byId(G,id);out.push({r:q.r,c:q.c,a:{a:st.k==='gbonus'?'gb':'ap',id},cls:'t-sel'})}return out}
+  if(st.k==='kcell'){for(const a of L){const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:q?'t-cap':'t-go'})}return out}
+  if(st.k==='act'){
+    const seen=new Set();
+    for(const a of L){
+      if(a.a==='end'||(ui.mode==='mv')!==(a.a==='mv'))continue;
+      if(a.a==='nu'||a.a==='wi'){
+        const q=byId(G,a.id);
+        if(!ui.sub){if(!seen.has(a.id)){seen.add(a.id);out.push({r:q.r,c:q.c,sub:a.id,cls:'t-pick'})}}
+        else if(a.id===ui.sub)out.push({r:a.r,c:a.c,a,cls:'t-go'});
+      }else if(a.a==='gol'||a.a==='sw'){const q=byId(G,a.id);out.push({r:q.r,c:q.c,a,cls:'t-pick'})}
+      else{const q=at(G,a.r,a.c);out.push({r:a.r,c:a.c,a,cls:a.a==='ban'?'t-ban':(q&&q.t==='roi'&&q.o!==G.turn)?'t-cap':'t-go'})}
+    }
+  }
+  return out;
+}
+function onCell(r,c){
+  if(!human())return;
+  const t=targets().find(x=>x.r===r&&x.c===c);
+  if(!t){if(ui.sub){ui.sub=null;render()}else{const q=at(G,r,c);if(q){hover=q.id;renderInfo()}}return}
+  if(t.sub){ui.sub=t.sub;render();return}
+  if(t.a.a==='dep')ui.pick=null;
+  act(t.a);
+}
+
+// ---------- Rendu du jeu ----------
+function render(){
+  if(!G)return;
+  const T0=targets(),bans=new Set([...G.ban[0],...G.ban[1]]),st=G.step;
+  const setup=G.pend.length&&!G.kp[G.pend[0]]?G.pend[0]:-1;
+  let h='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const q=at(G,r,c),t=T0.find(x=>x.r===r&&x.c===c),cl=['cell'];
+    if((r+c)%2)cl.push('d');
+    if(setup>=0&&home(setup,r))cl.push('home');
+    if(SP[r*N+c])cl.push('s'+SP[r*N+c]);
+    if(bans.has(r*N+c))cl.push('ban');
+    if(q&&st.k==='act'&&q.id===st.id&&!G.pend.length)cl.push('active');
+    if(q&&q.t!=='roi'&&G.blk[q.o].includes(q.id))cl.push('blk');
+    if(t)cl.push(t.cls);
+    const lab=(q?(q.o?T().black:T().white)+' : '+(q.t==='roi'?'roi':C(q.t).n):'—')+' '+sq(r,c);
+    h+=`<button type="button" class="${cl.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${ESC(lab)}">${c===0?`<span class="co">${N-r}</span>`:''}${SP[r*N+c]?SPI[SP[r*N+c]]:''}${q?token(q).replace('<svg ',`<svg class="tk" data-id="${q.id}" `):''}${cl.includes('blk')?'<span class="lock">✕</span>':''}</button>`;
+  }
+  const prev={};
+  for(const e of document.querySelectorAll('#board svg.tk'))prev[e.dataset.id]=e.getBoundingClientRect();
+  const first=!Object.keys(prev).length;
+  $('board').innerHTML=h;
+  if(!RM&&!first)for(const e of document.querySelectorAll('#board svg.tk')){
+    const a=prev[e.dataset.id],b=e.getBoundingClientRect();
+    if(!a){e.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:320,easing:'ease-out'});continue}
+    const dx=a.left-b.left,dy=a.top-b.top;
+    if(Math.abs(dx)+Math.abs(dy)<1)continue;
+    const cell=e.parentNode;cell.style.zIndex=5;
+    e.animate([{transform:`translate(${dx}px,${dy}px) scale(1.08)`},{transform:'none'}],{duration:Math.min(520,240+Math.hypot(dx,dy)*.6),easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>{cell.style.zIndex=''};
+  }
+  renderPanel();
+}
+function nameOf(p){
+  if(mode==='online'&&ON)return ON.names[p]+(p===ON.me?` (${T().you})`:'');
+  if(mode==='ai')return (p?T().ai:T().you)+` (${p?T().black:T().white})`;
+  return p?T().black:T().white;
+}
+function renderPanel(){
+  const st=G.step,w=who(),tx=T();
+  $('players').innerHTML=[0,1].map(p=>{
+    const on=G.win<0&&w===p,canPick=on&&human()&&!G.pend.length&&st.k==='deploy'&&G.turn===p;
+    const pips=Array.from({length:F.WIN},(_,i)=>i).map(i=>`<span class="${i<G.cap[p]?'':'off'}">${art('roi')}</span>`).join('');
+    const hand=G.hand[p].length?`<div class="hand">${G.hand[p].map(t=>`<button type="button" class="cd ${canPick&&ui.pick===t?'on':''}" data-t="${t}" ${canPick?'':'disabled'}>${art(p?t+'N':t)}${ESC(C(t).n)}</button>`).join('')}</div>`:'';
+    const mine=mode==='2p'||(mode==='ai'&&p!==AI)||(mode==='online'&&ON&&p===ON.me);
+    const sub=G.win===p?tx.victory:on?(mine?tx.yourTurn:(mode==='ai'&&thinking?tx.thinking:tx.playing)):`${tx.caps} : ${G.cap[p]}/${F.WIN}`;
+    const elo=mode==='online'&&ON?` · ${ON.elos[p]} Elo`:'';
+    return `<div class="pl ${on?'on':''}"><span class="disc d${p}"></span><div><b>${ESC(nameOf(p))}</b><small>${ESC(sub)}${elo}</small></div><div class="caps">${pips}</div>${hand}</div>`;
+  }).join('');
+  $('say').innerHTML=sayText();
+  let b='';
+  if(human()&&!G.pend.length){
+    if(st.k==='act'){
+      const L=legal(G,'full'),P=byId(G,st.id);
+      if(L.some(a=>a.a==='mv'))b+=`<button type="button" class="b ${ui.mode==='mv'?'on':''}" data-m="mv">${tx.baseMove}</button>`;
+      if(L.some(a=>a.a!=='mv'&&a.a!=='end'))b+=`<button type="button" class="b ${ui.mode==='ab'?'on':''}" data-m="ab">${ESC(C(P.t).ab)}${CH[P.t].obl?tx.oblig:''}</button>`;
+      if(L.some(a=>a.a==='end'))b+=`<button type="button" class="b gold" data-x="end">${tx.end}</button>`;
+    }else if(st.k==='acell')b+=`<button type="button" class="b" data-x="apskip">${tx.nobody}</button>`;
+    else if(st.k==='gbonus')b+=`<button type="button" class="b" data-x="gskip">${tx.noAlly}</button>`;
+    else if(st.k==='combo')b+=`<button type="button" class="b gold" data-x="combo">${ESC(tx.playX(byId(G,st.id).t))}</button><button type="button" class="b" data-x="skip">${tx.endTurn}</button>`;
+    else if(st.k==='select'&&legal(G,'full')[0].a==='pass')b+=`<button type="button" class="b gold" data-x="pass">${tx.pass}</button>`;
+  }
+  $('btns').innerHTML=b;
+  let tl='';
+  if(mode==='online'){
+    if(ON&&!ON.res&&G.win<0){
+      tl+=`<button class="b red" type="button" id="t-forfeit">${tx.forfeit}</button>`;
+      if(!human()&&Date.now()-ON.ts>180000)tl+=`<button class="b gold" type="button" id="t-claim" title="${ESC(tx.claimHint)}">${tx.claim}</button>`;
+    }else tl+=`<button class="b gold" type="button" id="t-find">${tx.findAgain}</button>`;
+  }else tl+=`<button class="b" type="button" id="t-undo" ${!hist.length||thinking?'disabled':''}>${tx.undo}</button><button class="b" type="button" id="t-new">${tx.newGame}</button>`;
+  $('tools').innerHTML=tl;
+  renderInfo();
+  $('log').innerHTML=G.log.slice(0,14).map(e=>`<li>${ESC(logLine(e))}</li>`).join('');
+}
+function renderInfo(){
+  if(!G)return;
+  const st=G.step;
+  let q=st.id?byId(G,st.id):null;
+  if(hover&&byId(G,hover)&&!(st.k==='act'&&human()))q=byId(G,hover);
+  const t=q?q.t:(st.k==='deploy'&&ui.pick)?ui.pick:null;
+  if(!t){$('info').innerHTML='';return}
+  if(t==='roi'){$('info').innerHTML=`${token(q)}<div><h3>${LANG==='fr'?'Le roi':'The King'}</h3><p>${T().kingInfo}</p></div>`;return}
+  const c=C(t),blk=q&&G.blk[q.o].includes(q.id),dark=q?q.o:G.turn;
+  $('info').innerHTML=`${art(dark?t+'N':t)}<div><h3>${ESC(c.n)}<span class="tag">${CH[t].k}</span></h3><p>${ESC(c.d)}${blk?' <b>'+T().petrified+'</b>':''}</p></div>`;
+}
+function sayText(){
+  const tx=T();
+  if(G.win>=0){
+    if(mode==='ai')return G.win===0?tx.winYou:tx.winAI;
+    if(mode==='online'&&ON)return G.win===ON.me?tx.winYou:tx.winOpp(ESC(ON.names[G.win]));
+    return tx.winP(PN(G.win));
+  }
+  if(mode==='online'&&ON&&ON.res)return ON.res.aborted?tx.aborted:(ON.res.w===ON.me?tx.winYou:tx.winOpp(ESC(ON.names[ON.res.w])));
+  const p=who(),st=G.step;
+  if(!human()){
+    if(mode==='ai')return thinking?tx.aiThink:tx.aiTurn;
+    return tx.oppTurn(ESC(ON?ON.names[p]:''));
+  }
+  const me=mode==='2p'?`<b>${PN(p)}</b> : `:'';
+  if(G.pend.length)return me+(G.kp[p]?tx.spareKing:tx.placeKing);
+  if(st.k==='deploy')return me+(ui.pick?tx.deployPut(ui.pick):tx.deployPick);
+  if(st.k==='select')return me+(legal(G,'full')[0].a==='pass'?tx.stuck:tx.select);
+  if(st.k==='combo')return me+tx.combo(byId(G,st.id).t);
+  if(st.k==='acell')return me+tx.acell;
+  if(st.k==='kcell')return me+tx.kcell;
+  if(st.k==='gbonus')return me+tx.gbonus;
+  if(st.k==='act'){
+    const P=byId(G,st.id);
+    if(ui.mode==='mv')return me+tx.move(P.t);
+    let h=tx.hint[P.t];if(Array.isArray(h))h=h[ui.sub?1:0];
+    return me+`${ESC(C(P.t).n)} — ${ESC(C(P.t).ab.toLowerCase())} : ${h}`;
+  }
+  return '';
+}
+function startLocal(m){
+  leaveOnline();
+  mode=m;clearTimeout(aiT);aiT=null;plan=[];hist=[];hover=null;thinking=false;
+  Object.assign(ui,{pick:null,mode:'mv',sub:null,actKey:''});
+  G=F.newGame();location.hash='play';show('play');render();kick();
+}
+function showLocalWin(){
+  if(!G||G.win<0||mode==='online')return;
+  const tx=T(),t=mode==='ai'?(G.win===0?tx.won:tx.lost):tx.localWin(PN(G.win));
+  msg(t,tx.score(PN(0),PN(1),G.cap[0],G.cap[1]),[[tx.again,'gold',()=>startLocal(mode)],[tx.view,'',null]]);
+}
+
+// ---------- Boîtes de dialogue, toast ----------
+function msg(title,text,buttons){
+  $('msg-t').textContent=title;$('msg-p').textContent=text;
+  const box=$('msg-b');box.innerHTML='';
+  for(const[l,cls,fn]of buttons){const b=document.createElement('button');b.type='button';b.className='b '+cls;b.textContent=l;b.onclick=()=>{$('dlg-msg').close();fn&&fn()};box.appendChild(b)}
+  if(!$('dlg-msg').open)$('dlg-msg').showModal();
+}
+let toastT=null;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3500)}
+
+// ---------- Vues ----------
+const VIEWS=['home','play','rank','rules'];
+function show(v){
+  if(!VIEWS.includes(v))v='home';
+  if(v==='play'&&!G){G=F.newGame();mode='ai'}
+  for(const x of VIEWS)$('v-'+x).classList.toggle('on',x===v);
+  for(const a of document.querySelectorAll('nav .links a'))a.classList.toggle('on',a.dataset.v===v);
+  if(v==='play'){render();kick()}
+  if(v==='rank')renderRank();
+  window.scrollTo(0,0);
+}
+function applyLang(){
+  document.documentElement.lang=LANG;document.documentElement.dataset.lang=LANG;
+  for(const b of document.querySelectorAll('.lang button'))b.classList.toggle('on',b.dataset.l===LANG);
+  $('cast').innerHTML=TYPES.map(t=>`<div>${art(t)}<b>${ESC(C(t).n)}</b><small>${CH[t].k}</small></div>`).join('');
+  for(const l of['fr','en'])$('rules-'+l).innerHTML=TYPES.map(t=>`<li><b>${ESC(CHT[l][t].n)}</b> (${CH[t].k}) : ${ESC(CHT[l][t].d)}</li>`).join('');
+  renderAcct();renderRank();if(G&&$('v-play').classList.contains('on'))render();
+}
+
+// ---------- Comptes, classement, en ligne (Supabase + connexion Discord) ----------
+const CFG=window.FM_CONFIG||{};
+const sb=(window.supabase&&CFG.url&&CFG.anonKey&&!/VOTRE/.test(CFG.url+CFG.anonKey))?window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{flowType:'pkce'}}):null;
+const db=sb;
+let UID=null,ME=null,PROFS=[],MM=null,rankAt=0;
+const me=()=>ME;
+const row2p=r=>r&&{u:r.id,name:r.name,av:r.av,elo:r.elo,w:r.w,l:r.l,g:r.g};
+function renderAcct(){
+  const p=me(),box=$('acct');
+  if(p){box.innerHTML=`<button class="chip" type="button" id="acct-btn" title="${ESC(T().editAcct)}">${avatar(p.av)}<b></b><small>${Number(p.elo)|0}</small></button>`;box.querySelector('b').textContent=p.name}
+  else box.innerHTML=`<button class="b discord" type="button" id="acct-btn">${LANG==='fr'?'Connexion Discord':'Sign in with Discord'}</button>`;
+}
+function rankHTML(list,max){
+  if(!db)return `<div class="empty">${T().noDb}</div>`;
+  if(!list.length)return `<div class="empty">${T().noRank}</div>`;
+  const rows=list.slice(0,max).map((p,i)=>`<tr class="${p.u===UID?'me':''}"><td class="n">${i+1}</td><td><span class="who">${avatar(p.av)}<span>${ESC(p.name||'?')}</span></span></td><td class="e">${Number(p.elo)|0}</td><td>${Number(p.w)|0} / ${Number(p.l)|0}</td></tr>`).join('');
+  return `<div style="overflow-x:auto"><table class="lb"><thead><tr><th>${T().rank}</th><th>${T().player}</th><th>${T().elo}</th><th>${T().wl}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function sortedProfs(){return PROFS.filter(p=>p&&p.name&&(p.g|0)>0).slice().sort((a,b)=>(b.elo|0)-(a.elo|0)||(b.g|0)-(a.g|0))}
+function renderRank(){
+  if(sb&&Date.now()-rankAt>20000){rankAt=Date.now();loadRank()}
+  const L=sortedProfs();$('ranktable').innerHTML=rankHTML(L,100);$('top5').innerHTML=rankHTML(L,5);
+}
+async function loadRank(){
+  const {data}=await sb.from('profiles').select('id,name,av,elo,w,l,g').gt('g',0).order('elo',{ascending:false}).limit(100);
+  if(data){PROFS=data.map(row2p);rankAt=Date.now();renderRank()}
+}
+async function loadMe(){
+  if(!UID){ME=null;renderAcct();return}
+  const {data}=await sb.from('profiles').select('*').eq('id',UID).maybeSingle();
+  ME=row2p(data);renderAcct();
+}
+function signIn(){
+  if(!sb){msg(LANG==='fr'?'Site pas encore relié':'Site not connected yet',T().noDb,[['OK','gold',null]]);return}
+  sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}});
+}
+
+let avPick='poisson';
+function openAcct(){
+  if(!UID){signIn();return}
+  const p=me();avPick=p?p.av:'poisson';
+  $('acct-name').value=p?p.name:'';$('acct-msg').textContent='';
+  $('avs').innerHTML=TYPES.map(t=>`<button type="button" data-av="${t}" class="${t===avPick?'on':''}" aria-label="${ESC(C(t).n)}">${avatar(t)}</button>`).join('');
+  $('dlg-acct').showModal();
+}
+async function saveAcct(e){
+  e.preventDefault();if(!UID)return;
+  const name=$('acct-name').value.trim();
+  if(name.length<3||name.length>16){$('acct-msg').textContent=T().nameErr;return}
+  const {error}=await sb.from('profiles').update({name,av:avPick}).eq('id',UID);
+  if(error){$('acct-msg').textContent=T().err;return}
+  $('dlg-acct').close();toast(T().updated);loadMe();rankAt=0;renderRank();
+}
+
+// appel de la fonction serveur "game" : toutes les écritures de partie passent par elle
+async function fn(op,body={}){
+  const {data,error}=await sb.functions.invoke('game',{body:{op,...body}});
+  if(!error)return data||{};
+  try{return await error.context.json()}catch(e){return {error:String(error.message||error)}}
+}
+
+// recherche de partie
+async function findMatch(){
+  if(!sb){signIn();return}
+  if(!UID){msg(LANG==='fr'?'Connexion requise':'Sign-in needed',T().needDb,[[LANG==='fr'?'Connexion Discord':'Sign in with Discord','gold',signIn],[LANG==='fr'?'Plus tard':'Later','',null]]);return}
+  if(MM)return;
+  MM={timer:null,busy:false};
+  $('mm-txt').textContent=T().mmTxt(1);
+  $('dlg-mm').showModal();
+  const tick=async()=>{
+    if(!MM||MM.busy)return;MM.busy=true;
+    const r=await fn('queue');
+    if(!MM)return;MM.busy=false;
+    if(r.match){clearInterval(MM.timer);MM=null;if($('dlg-mm').open)$('dlg-mm').close();joinMatch(r.match)}
+    else if(r.waiting)$('mm-txt').textContent=T().mmTxt(r.waiting);
+    else if(r.error){toast(T().err)}
+  };
+  MM.timer=setInterval(tick,5000);tick();
+}
+async function stopSearch(){
+  if(!MM)return;
+  clearInterval(MM.timer);MM=null;
+  if($('dlg-mm').open)$('dlg-mm').close();
+  await fn('cancel');
+}
+
+let chan=null,pollT=null;
+async function joinMatch(id){
+  const {data:d}=await sb.from('matches').select('*').eq('id',id).single();
+  if(!d){toast(T().err);return}
+  leaveOnline();
+  const color=d.w===UID?0:1;
+  ON={mid:d.id,me:color,names:[d.wn,d.bn],avs:[d.wa,d.ba],elos:[d.we,d.be],seq:d.seq,ts:Date.parse(d.updated_at),res:null,settled:false};
+  mode='online';hist=[];plan=[];hover=null;Object.assign(ui,{pick:null,mode:'mv',sub:null,actKey:''});
+  G=d.state;
+  $('resume').classList.remove('on');
+  location.hash='play';show('play');
+  chan=sb.channel('m-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'matches',filter:'id=eq.'+id},p=>onRow(p.new)).subscribe();
+  // filet de sécurité si le temps réel rate un message
+  pollT=setInterval(async()=>{if(!ON||ON.mid!==id)return;const {data}=await sb.from('matches').select('*').eq('id',id).single();if(data)onRow(data)},8000);
+  onRow(d);
+}
+function onRow(x){
+  if(!ON||ON.mid!==x.id)return;
+  if(x.seq>ON.seq){ON.seq=x.seq;G=x.state;ui.sub=null;fixUI()}
+  ON.ts=Date.parse(x.updated_at);
+  if(x.status==='done'&&!ON.res){ON.res={w:x.winner,by:x.reason};settle(x)}
+  render();
+}
+async function resync(){
+  if(!ON)return;
+  const {data}=await sb.from('matches').select('*').eq('id',ON.mid).single();
+  if(data){ON.seq=data.seq;G=data.state;ui.sub=null;fixUI();onRow(data)}
+}
+function leaveOnline(){
+  if(chan){try{sb.removeChannel(chan)}catch(e){}chan=null}
+  clearInterval(pollT);pollT=null;ON=null;
+}
+let wq=Promise.resolve();
+function pushState(a){
+  if(!ON)return;
+  const mid=ON.mid,seq=ON.seq++;ON.ts=Date.now();
+  wq=wq.then(async()=>{
+    if(!ON||ON.mid!==mid)return;
+    const r=await fn('move',{match:mid,seq,action:a});
+    if(r.error){toast(T().err);await resync()}
+  });
+}
+function endOnline(res){
+  if(!ON||ON.res)return;
+  const mid=ON.mid;
+  wq=wq.then(async()=>{const r=await fn(res.by==='forfeit'?'resign':'claim',{match:mid});if(r.error)toast(T().err);await resync()});
+}
+async function settle(x){
+  if(!ON||ON.settled)return;ON.settled=true;
+  const tx=T(),won=x.winner===ON.me,delta=ON.me?x.db:x.dw;
+  const by=x.reason==='forfeit'?tx.byForfeit:x.reason==='timeout'?tx.byTimeout:tx.byCap;
+  setTimeout(()=>msg(won?tx.won:tx.lost,`${by}${delta!=null?' · '+tx.eloChange(delta):''}`,[[tx.findAgain,'gold',findMatch],[tx.view,'',null]]),400);
+  loadMe();rankAt=0;
+}
+async function checkResume(){
+  if(!UID)return;
+  const {data}=await sb.from('matches').select('id').eq('status','live').or(`w.eq.${UID},b.eq.${UID}`).order('created_at',{ascending:false}).limit(1);
+  if(data&&data[0]){$('resume').classList.add('on');$('resume-btn').onclick=()=>joinMatch(data[0].id)}
+}
+async function connect(){
+  if(!sb){renderAcct();renderRank();return}
+  const setUser=u=>{const id=u?u.id:null;if(id===UID)return;UID=id;loadMe();checkResume();renderRank()};
+  sb.auth.onAuthStateChange((ev,s)=>setUser(s&&s.user));
+  const {data}=await sb.auth.getSession();
+  setUser(data.session&&data.session.user);
+  // retire le ?code=... laissé par le retour de Discord
+  if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+  renderRank();
+}
+async function signOut(){await sb.auth.signOut();UID=null;ME=null;renderAcct();renderRank();$('dlg-acct').close()}
+$('acct-out').addEventListener('click',signOut);
+
+// ---------- Événements ----------
+$('board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)onCell(+b.dataset.r,+b.dataset.c)});
+$('board').addEventListener('mouseover',e=>{const b=e.target.closest('.cell');if(!b||!G)return;const q=at(G,+b.dataset.r,+b.dataset.c);if(q&&q.id!==hover){hover=q.id;renderInfo()}});
+$('players').addEventListener('click',e=>{const b=e.target.closest('.cd');if(!b||b.disabled)return;ui.pick=b.dataset.t;render()});
+$('btns').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!human())return;
+  if(b.dataset.m){ui.mode=b.dataset.m;ui.sub=null;render();return}
+  if(b.dataset.x)act({a:b.dataset.x});
+});
+$('tools').addEventListener('click',e=>{
+  const id=e.target.closest('button')?.id,tx=T();
+  if(id==='t-undo'&&hist.length&&!thinking){clearTimeout(aiT);aiT=null;plan=[];G=hist.pop();ui.pick=null;ui.sub=null;ui.actKey='';fixUI();render()}
+  if(id==='t-new')startLocal(mode==='online'?'ai':mode);
+  if(id==='t-find')findMatch();
+  if(id==='t-forfeit')msg(tx.forfeitQ,tx.forfeitP,[[tx.yes,'red',()=>endOnline({w:1-ON.me,by:'forfeit'})],[tx.no,'',null]]);
+  if(id==='t-claim')endOnline({w:ON.me,by:'timeout'});
+});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){const m=g.dataset.go;if(m==='online')findMatch();else startLocal(m)}
+  if(e.target.closest('#acct-btn'))openAcct();
+  const l=e.target.closest('.lang button');
+  if(l){LANG=l.dataset.l;try{localStorage.setItem('fm-lang',LANG)}catch(x){}applyLang()}
+  const av=e.target.closest('[data-av]');
+  if(av){avPick=av.dataset.av;for(const x of document.querySelectorAll('[data-av]'))x.classList.toggle('on',x===av)}
+  if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
+});
+$('acct-form').addEventListener('submit',saveAcct);
+$('mm-cancel').addEventListener('click',stopSearch);
+$('dlg-mm').addEventListener('cancel',e=>{e.preventDefault();stopSearch()});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+setInterval(()=>{if(mode==='online'&&ON&&!ON.res&&$('v-play').classList.contains('on'))renderPanel()},15000);
+
+window.claude?.hot?.snapshot?.(()=>mode==='online'?{}:{G,mode});
+function start(d){
+  applyLang();
+  if(d&&d.G&&d.G.stack&&d.mode!=='online'){G=d.G;mode=d.mode}
+  show(location.hash.slice(1)||'home');
+  connect();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
