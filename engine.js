@@ -49,8 +49,8 @@ const nbrs=(s,r,c)=>D4.map(d=>at(s,r+d[0],c+d[1])).filter(Boolean);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newGame(m){
   const d=shuffle(Object.keys(CH));
-  // on retire tous les personnages sauf 6, puis 3 pour chaque joueur
-  return {map:m>=0&&m<MAPS.length?m:0,zb:[],prot:[[],[]],kb:-1,pc:[],hand:[d.slice(-6,-3),d.slice(-3)],out:d.slice(0,-6),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,kmv:0,tmv:0,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
+  // on retire tous les personnages sauf 8, puis 4 pour chaque joueur
+  return {map:m>=0&&m<MAPS.length?m:0,zb:[],prot:[[],[]],kb:-1,pc:[],hand:[d.slice(-8,-4),d.slice(-4)],out:d.slice(0,-8),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,kmv:0,tmv:0,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
 }
 function clone(s){return {...s,pc:s.pc.map(q=>({...q})),hand:s.hand.map(h=>h.slice()),cap:s.cap.slice(),kp:s.kp.slice(),pend:s.pend.slice(),ban:s.ban.map(b=>b.slice()),blk:s.blk.map(b=>b.slice()),played:s.played.slice(),stack:s.stack.map(x=>({...x})),tq:s.tq.slice(),step:{...s.step},zb:(s.zb||[]).map(z=>({...z,p:{...z.p},cells:z.cells.slice()})),prot:(s.prot||[[],[]]).map(x=>x.slice())}}
 // journal : entrées [clé, paramètres], traduites à l'affichage
