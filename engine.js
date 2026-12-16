@@ -16,7 +16,7 @@ const CH={
   photographe:{n:'La photographe',k:'Fac/add',obl:0,rem:0,ab:'Flash',d:"Peut en plus étourdir un ennemi adjacent (il ne pourra pas être joué au prochain tour), puis se rendre sur une case libre adjacente à cet ennemi."},
   zombie:{n:'Le zombie',k:'Fac/rem',obl:0,rem:1,ab:'Tombes',d:"Au lieu de bouger, laisse une tombe sur sa case, en creuse une autre sur une case libre non adjacente à un ennemi, puis disparaît. Au début de ton tour suivant, les deux tombes sont retirées et tu choisis sur laquelle il réapparaît. Les tombes sont infranchissables."},
   druide:{n:'Le druide',k:'Fac/rem',obl:0,rem:1,ab:'Pas de côté',d:"Au lieu de bouger, fait se déplacer en diagonale un allié adjacent, puis cet allié est joué tout de suite."},
-  chevalier:{n:'Le chevalier',k:'Fac/rem',obl:0,rem:1,ab:'Protéger',d:"Au lieu de bouger, protège les 4 cases autour de lui. Si, à la fin du tour adverse, un ennemi est sur une case protégée, tu peux déplacer le roi adverse de 1 case, puis un de tes alliés de 1 case."},
+  chevalier:{n:'Le chevalier',k:'Fac/rem',obl:0,rem:1,ab:'Protéger',d:"Au lieu de bouger, protège les 4 cases autour de lui. Si, à la fin du tour adverse, un ennemi est sur une case protégée, tu peux déplacer le roi adverse de 1 case, puis un de tes alliés ou ton roi de 1 case."},
   barde:{n:'Le barde',k:'Obl/add',obl:1,rem:0,ab:'Rassembler',d:"Doit, si possible, faire venir à côté de lui un allié qui n'est pas adjacent mais n'en est qu'à 1 pas. Peut aussi bouger."}
 };
 let QUIET=false;
@@ -157,7 +157,7 @@ function legal(s,m){
   if(st.k==='elan')return[...elSteps(s,byId(s,st.id)),{a:'eskip'}];
   if(st.k==='zomb'){const z=(s.zb||[]).find(z=>z.o===p);return z?z.cells.map(i=>({a:'zr',r:Math.floor(i/N),c:i%N})):[{a:'zr',r:-1,c:-1}]}
   if(st.k==='kn1'){const K=king(s,1-p);if(K)for(const[dr,dc]of D4){const r=K.r+dr,c=K.c+dc;if(inB(r,c)&&!at(s,r,c))L.push({a:'kk',r,c})}L.push({a:'kn1skip'});return L}
-  if(st.k==='kn2'){for(const q of s.pc){if(q.o!==p||q.t==='roi')continue;for(const[dr,dc]of D4){const r=q.r+dr,c=q.c+dc;if(!inB(r,c)||s.ban[p].includes(r*N+c))continue;const x=at(s,r,c);if(!x||(x.o!==p&&x.t==='roi'))L.push({a:'ka',id:q.id,r,c})}}L.push({a:'kn2skip'});return L}
+  if(st.k==='kn2'){for(const q of s.pc){if(q.o!==p)continue;for(const[dr,dc]of D4){const r=q.r+dr,c=q.c+dc;if(!inB(r,c)||s.ban[p].includes(r*N+c))continue;const x=at(s,r,c);if(!x||(x.o!==p&&x.t==='roi'))L.push({a:'ka',id:q.id,r,c})}}L.push({a:'kn2skip'});return L}
   if(st.k==='act')return pieceActs(s,byId(s,st.id),st,m);
   if(st.k==='combo')return[{a:'combo'},{a:'skip'}];
   if(st.k==='gbonus')return[...st.ids.map(id=>({a:'gb',id})),{a:'gskip'}];

@@ -375,7 +375,7 @@ input[type=text]{width:100%;font:700 16px Nunito,sans-serif;padding:12px 14px;bo
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=8af40232"></script>
-<script src="engine.js?v=192703c6"></script>
+<script src="engine.js?v=632cdc88"></script>
 <script src="tokens.js?v=395755ee"></script>
 <script>
 {
@@ -404,12 +404,12 @@ const CHT={
     photographe:{n:'The Photographer',ab:'Flash',d:"May also stun an adjacent enemy (it can't be played next turn), then go to a free square next to that enemy."},
     zombie:{n:'The Zombie',ab:'Graves',d:'Instead of moving, leaves a grave on its square, digs another on a free square not next to an enemy, then vanishes. At the start of your next turn both graves are removed and you pick which one it rises from. Graves block everyone.'},
     druide:{n:'The Druid',ab:'Side step',d:'Instead of moving, makes an adjacent ally step diagonally, then that ally is played right away.'},
-    chevalier:{n:'The Knight',ab:'Guard',d:'Instead of moving, guards the 4 squares around it. If an enemy stands on a guarded square at the end of the enemy turn, you may move the enemy king 1 square, then one of your allies 1 square.'},
+    chevalier:{n:'The Knight',ab:'Guard',d:'Instead of moving, guards the 4 squares around it. If an enemy stands on a guarded square at the end of the enemy turn, you may move the enemy king 1 square, then one of your allies or your own king 1 square.'},
     barde:{n:'The Bard',ab:'Rally',d:'Must, if possible, bring next to it an ally that is not adjacent but only 1 step away from being so. May also move.'}
   }
 };
 const C=t=>CHT[LANG][t];
-const low=t=>LANG==='fr'?C(t).n.toLowerCase():C(t).n.replace(/^The/,'the');
+const low=t=>t==='roi'?(LANG==='fr'?'le roi':'the king'):LANG==='fr'?C(t).n.toLowerCase():C(t).n.replace(/^The/,'the');
 const TX={
   fr:{white:'Blancs',black:'Noirs',you:'Vous',ai:"L'IA",yourTurn:'à toi de jouer',caps:'roi capturé',thinking:'réfléchit…',playing:'joue…',waiting:"attend son tour",victory:'Victoire !',
     placeKing:'posez votre roi dans vos deux rangées les plus proches (cases en surbrillance).',spareKing:"votre roi a été capturé. Posez un roi de secours sur n'importe quelle case libre.",
@@ -422,7 +422,7 @@ const TX={
     aiTurn:"L'IA joue…",aiThink:"L'IA réfléchit…",oppTurn:n=>`${n} joue…`,winYou:'<b>Vous gagnez la partie !</b>',winAI:"<b>L'IA gagne la partie.</b>",winP:n=>`<b>${n}</b> gagnent la partie !`,winOpp:n=>`<b>${n}</b> gagne la partie.`,
     baseMove:'Mouvement de base',oblig:' (obligatoire)',end:'Terminer',playX:t=>`Jouer ${low(t)}`,endTurn:'Finir le tour',noAlly:"Ne pas jouer d'allié",nobody:'Ne jouer personne',pass:'Passer le tour',
     undo:'Annuler le coup',newGame:'Nouvelle partie',forfeit:'Abandonner',claim:'Réclamer la victoire',home:'Accueil',
-    kingInfo:'Ne bouge que grâce au bouffon, à une case roi contrôlée ou au bonus du chevalier adverse. Enfermé de tous côtés, il meurt. Une pièce adverse qui arrive sur sa case le capture.',petrified:'Ne peut pas jouer ce tour-ci.',zomb:'<b>Le zombie revient !</b> Choisissez sur quelle tombe il réapparaît.',kn1:"<b>Bonus du chevalier !</b> Un ennemi a fini sur une case protégée : déplacez le roi adverse d'une case.",kn2:"<b>Bonus du chevalier :</b> déplacez maintenant un de vos alliés d'une case.",skipKing:'Ne pas bouger le roi',skipAlly:'Ne bouger personne',tombLbl:'tombe',
+    kingInfo:'Ne bouge que grâce au bouffon, à une case roi contrôlée ou au bonus d'un chevalier (le sien ou l'adverse). Enfermé de tous côtés, il meurt. Une pièce adverse qui arrive sur sa case le capture.',petrified:'Ne peut pas jouer ce tour-ci.',zomb:'<b>Le zombie revient !</b> Choisissez sur quelle tombe il réapparaît.',kn1:"<b>Bonus du chevalier !</b> Un ennemi a fini sur une case protégée : déplacez le roi adverse d'une case.",kn2:"<b>Bonus du chevalier :</b> déplacez maintenant un de vos alliés ou votre roi d'une case.",skipKing:'Ne pas bouger le roi',skipAlly:'Ne bouger personne',tombLbl:'tombe',
     rank:'#',player:'Joueur',elo:'Elo',wl:'V / D',noRank:"Personne n'a encore joué en ligne. Connecte-toi avec Discord et lance la première partie !",noDb:"Le site n'est pas encore relié à sa base de données (config.js).",
     mmTxt:n=>n>1?`${n} joueurs en recherche…`:"Tu es le seul joueur en recherche pour l'instant. Partage le lien du site à un ami !",
     needDb:'Connecte-toi avec ton compte Discord pour jouer en ligne.',needAcct:"Crée d'abord ton compte pour jouer en ligne.",
@@ -443,7 +443,7 @@ const TX={
     aiTurn:'The AI is playing…',aiThink:'The AI is thinking…',oppTurn:n=>`${n} is playing…`,winYou:'<b>You win the game!</b>',winAI:'<b>The AI wins the game.</b>',winP:n=>`<b>${n}</b> wins the game!`,winOpp:n=>`<b>${n}</b> wins the game.`,
     baseMove:'Basic move',oblig:' (mandatory)',end:'Done',playX:t=>`Play ${low(t)}`,endTurn:'End turn',noAlly:'No ally',nobody:'Play nobody',pass:'Pass turn',
     undo:'Undo',newGame:'New game',forfeit:'Resign',claim:'Claim victory',home:'Home',
-    kingInfo:'Only moves with the Jester, a controlled king square or the enemy Knight bonus. Boxed in on all sides, it dies. An enemy piece landing on it captures it.',petrified:"Can't be played this turn.",zomb:'<b>The zombie rises!</b> Pick which grave it comes back from.',kn1:'<b>Knight bonus!</b> An enemy ended on a guarded square: move the enemy king 1 square.',kn2:'<b>Knight bonus:</b> now move one of your allies 1 square.',skipKing:"Don't move the king",skipAlly:'Move nobody',tombLbl:'grave',
+    kingInfo:'Only moves with the Jester, a controlled king square or a Knight bonus (yours or the enemy's). Boxed in on all sides, it dies. An enemy piece landing on it captures it.',petrified:"Can't be played this turn.",zomb:'<b>The zombie rises!</b> Pick which grave it comes back from.',kn1:'<b>Knight bonus!</b> An enemy ended on a guarded square: move the enemy king 1 square.',kn2:'<b>Knight bonus:</b> now move one of your allies or your king 1 square.',skipKing:"Don't move the king",skipAlly:'Move nobody',tombLbl:'grave',
     rank:'#',player:'Player',elo:'Elo',wl:'W / L',noRank:'Nobody has played online yet. Sign in with Discord and start the first game!',noDb:'The site is not connected to its database yet (config.js).',
     mmTxt:n=>n>1?`${n} players searching…`:"You're the only player searching right now. Share the site link with a friend!",
     needDb:'Sign in with your Discord account to play online.',needAcct:'Create your account first to play online.',
