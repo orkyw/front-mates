@@ -50,6 +50,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function newGame(m,ex){
   const d=shuffle(Object.keys(CH));
   // mode expert : 2 jetons retirés, puis sélection à tour de rôle (les Noirs choisissent en premier) jusqu'à 4 chacun
+  // en ligne : les deux joueurs votent d'abord pour le mode (normal ou expert)
+  if(ex==='vote')return {...newGame(m),vote:[-1,-1],hand:[[],[]],out:[],pend:[],step:{k:'vote'},log:[['votes',{}]]};
   if(ex)return {...newGame(m),ex:1,pool:d.slice(2),hand:[[],[]],out:d.slice(0,2),pend:[],turn:1,step:{k:'draft'},log:[['draft',{}]]};
   // on retire tous les personnages sauf 8, puis 4 pour chaque joueur
   return {map:m>=0&&m<MAPS.length?m:0,zb:[],prot:[[],[]],kb:-1,pc:[],hand:[d.slice(-8,-4),d.slice(-4)],out:d.slice(0,-8),cap:[0,0],kp:[0,0],turn:0,pend:[0,1],step:{k:'deploy'},ban:[[],[]],blk:[[],[]],played:[],combo:false,kmv:0,tmv:0,stack:[],tq:[],win:-1,nid:1,log:[['shuffle',{}]]};
@@ -129,6 +131,7 @@ function legal(s,m){
   use(s);
   if(s.win>=0)return[];
   const L=[];
+  if(s.step.k==='vote')return[];
   if(s.step.k==='draft')return s.pool.map(t=>({a:'pick',t}));
   if(s.pend.length){
     const p=s.pend[0],first=!s.kp[p];
@@ -411,7 +414,10 @@ function decide(s){
 
 // une seule capture du roi suffit pour gagner
 const WIN=1;
-const API={WIN,N,D4,CH,MAPS,tile,inB,sq,at,byId,king,man,home,nbrs,newGame,clone,legal,apply,pieceActs,kingCell,decide,F0};
+// vote du mode : même vote = ce mode ; votes différents = tirage au sort (r dans [0,1[)
+function voteRes(s,r){if(s.step.k!=='vote'||s.vote[0]<0||s.vote[1]<0)return s;const ex=s.vote[0]===s.vote[1]?s.vote[0]:(r<0.5?1:0);const g=newGame(s.map,ex?1:0);lg(g,'vote',{v:s.vote.slice(),ex});return g}
+function vote(s,p,v,r){const n=clone(s);n.vote[p]=v;return voteRes(n,r)}
+const API={vote,voteRes,WIN,N,D4,CH,MAPS,tile,inB,sq,at,byId,king,man,home,nbrs,newGame,clone,legal,apply,pieceActs,kingCell,decide,F0};
 if(typeof window!=='undefined')window.FM=API;
 if(typeof module!=='undefined')module.exports=API;
 })();
