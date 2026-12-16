@@ -137,10 +137,13 @@ function legal(s,m){
   }
   const p=s.turn,st=s.step;
   if(st.k==='deploy'){
-    const K=king(s,p),free=(r,c)=>inB(r,c)&&!at(s,r,c)&&!s.ban[p].includes(r*N+c);
+    // placement : sur une case libre de ses deux rangées de départ, sans jouer le personnage
+    const free=(r,c)=>inB(r,c)&&!at(s,r,c);
     let cells=[];
-    if(K)for(const[dr,dc]of D4)if(free(K.r+dr,K.c+dc))cells.push([K.r+dr,K.c+dc]);
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(home(p,r)&&free(r,c))cells.push([r,c]);
     if(!cells.length)for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(free(r,c))cells.push([r,c]);
+    if(m==='ai'){const K=king(s,p),ek=king(s,1-p);if(K){const near=cells.filter(([r,c])=>Math.abs(K.r-r)+Math.abs(K.c-c)<=3);if(near.length)cells=near}}
+    if(m==='lite')cells=cells.slice(0,1);
     for(const t of new Set(s.hand[p]))for(const[r,c]of cells)L.push({a:'dep',t,r,c});
     return L;
   }
@@ -282,7 +285,12 @@ function apply0(s0,a){
       return s}
     case 'king':{const w=s.pend.shift();s.pc.push({id:s.nid++,t:'roi',o:w,r:a.r,c:a.c});s.kp[w]++;lg(s,'king',{p:w,x:s.kp[w]>1,sq:sq(a.r,a.c)});return s}
     case 'pass':lg(s,'pass',{p});endTurn(s);return s;
-    case 'dep':{s.hand[p].splice(s.hand[p].indexOf(a.t),1);const id=s.nid++;s.pc.push({id,t:a.t,o:p,r:a.r,c:a.c});lg(s,'dep',{p,t:a.t,sq:sq(a.r,a.c)});startAct(s,id);land(s,byId(s,id));post(s);return s}
+    case 'dep':{
+      s.hand[p].splice(s.hand[p].indexOf(a.t),1);const id=s.nid++;s.pc.push({id,t:a.t,o:p,r:a.r,c:a.c});lg(s,'dep',{p,t:a.t,sq:sq(a.r,a.c)});
+      // placement à tour de rôle ; quand tout est posé, les Blancs commencent la partie
+      if(!s.hand[0].length&&!s.hand[1].length){s.turn=0;s.step={k:'select'}}
+      else if(s.hand[o].length)s.turn=o;
+      return s}
     case 'sel':lg(s,'sel',{p,t:byId(s,a.id).t});startAct(s,a.id);post(s);return s;
     case 'combo':s.combo=true;lg(s,'combo',{t:byId(s,s.step.id).t});startAct(s,s.step.id);post(s);return s;
     case 'skip':done(s);return s;
